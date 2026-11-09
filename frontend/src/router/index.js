@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+// vue-router는 장착될 때 RouterView와 RouterLink를 앱 전체에 "전역 컴포넌트"로 등록해줍니다.
 // **”vue-router라는 도구 상자에서 createRouter와 createWebHistory 두 개를 꺼내 이 파일에서 쓸 수 있게 한다"**는 뜻입니다.
 
 // 원리

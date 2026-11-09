@@ -3,6 +3,6 @@
 </script>
 
 <template>
-    <h2>홈</h2>
+    <h2>home</h2>
 </template>
 <style scoped></style>
