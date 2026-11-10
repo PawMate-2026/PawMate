@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from "vue-router";
 // vue-router는 장착될 때 RouterView와 RouterLink를 앱 전체에 "전역 컴포넌트"로 등록해줍니다.
 // **”vue-router라는 도구 상자에서 createRouter와 createWebHistory 두 개를 꺼내 이 파일에서 쓸 수 있게 한다"**는 뜻입니다.
 
@@ -14,10 +14,11 @@ import ChattingView from "../views/ChattingView.vue";
 import HomeView from "../views/HomeView.vue";
 import MapView from "../views/MapView.vue";
 import MyPageView from "../views/MyPageView.vue";
-import MyPageViw from "../views/MyPageView.vue/index.js";
+import LoginView from "../views/LoginView.vue";
 
 const routes = [
   { path: "/", name: "home", component: HomeView },
+  { path: "/login", name: "login", component: LoginView },
   { path: "/chatting", name: "chatting", component: ChattingView },
   { path: "/map", name: "map", component: MapView },
   { path: "/mypage", name: "mypage", component: MyPageView },
@@ -34,5 +35,5 @@ const router = createRouter({
 
 // “createRouter 함수를 호출해서 결과를 router에 담는다” ✅ 정확해요. 한 가지만, "함수를 담는다"가 아니라 "함수를 실행한 결과물을 담는다" 입니다. ()를 붙여 호출했으니 결과가 담겨요.
 
-export default router
+export default router;
 // main.js가 쓰도록 내보내는것.
