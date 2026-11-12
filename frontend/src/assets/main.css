@@ -3,3 +3,10 @@
     padding: 0;
     box-sizing: border-box;
 }
+/* 공통 크기 */
+#app {
+    width: 90%;
+    max-width: 402px;
+    background-color: rgb(75, 126, 172);
+    /* margin: auto; */
+}

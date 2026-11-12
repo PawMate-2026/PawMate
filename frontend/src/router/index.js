@@ -10,11 +10,11 @@ import { createRouter, createWebHistory } from "vue-router";
 
 // 그래서 이 파일에서 createRouter(...), createWebHistory()를 호출하기 전에 위에서 먼저 꺼내오는 겁니다. 안 꺼내면 “createRouter is not defined”(그런 건 모른다) 에러가 나요.
 
-import ChattingView from "../views/ChattingView.vue";
-import HomeView from "../views/HomeView.vue";
-import MapView from "../views/MapView.vue";
-import MyPageView from "../views/MyPageView.vue";
-import LoginView from "../views/LoginView.vue";
+import ChattingView from "../views/mainview/ChattingView.vue";
+import HomeView from "../views/mainview/HomeView.vue";
+import MapView from "../views/mainview/MapView.vue";
+import MyPageView from "../views/mainview/MyPageView.vue";
+import LoginView from "../views/loginviews/LoginView.vue";
 
 const routes = [
   { path: "/", name: "home", component: HomeView },
