@@ -1,7 +1,5 @@
 -- =====================================================
 -- PawMate DB 스키마 v3.2 (MySQL 8.x, 14개 테이블)
--- v3.1 변경: post.introduction 삭제 (자기소개는 member.introduction 하나로 통일)
--- v3.2 변경: pet.image(문자열)를 image_data(MEDIUMBLOB) + image_content_type으로 교체 (사진을 DB에 직접 저장)
 -- API 명세와 같은 단어로 컬럼명을 통일함 (DB는 snake_case, API는 camelCase)
 --   예) walk_at <-> walkAt, active_region <-> activeRegion
 -- 상태값은 VARCHAR + 영문 코드 (Spring: @Enumerated(EnumType.STRING))
