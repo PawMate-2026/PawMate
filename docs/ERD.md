@@ -1,6 +1,6 @@
 # PawMate ERD
 
-![PawMate ERD](./erd-v3.png)
+![PawMate ERD](./erd.png)
 
 ## ERD (Mermaid)
 
