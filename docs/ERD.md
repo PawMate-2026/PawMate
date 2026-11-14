@@ -1,4 +1,4 @@
-# PawMate ERD (v3.2, 2026-11-14)
+# PawMate ERD
 
 ![PawMate ERD](./erd-v3.png)
 
