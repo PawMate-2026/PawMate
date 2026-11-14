@@ -2,8 +2,6 @@
 
 기존 명세, 변경 사항, 신규 API를 한 파일로 합쳤고 **이름을 DB와 통일**했어요.
 
-**v3.1·v3.2 변경**: 글 등록·수정·상세에서 `introduction` 삭제. 도우미 자기소개는 프로필(`member.introduction`)로 통일하고, 다른 회원의 프로필 조회 `GET /api/members/{memberId}`를 추가함. 반려견 사진은 클라우드 없이 **DB에 직접 저장**함. 사진 업로드 `PUT /api/members/me/pets/{petId}/image`와 사진 조회 `GET /api/pets/{petId}/image`를 추가하고, 반려견 응답에는 사진 주소 `imageUrl`이 들어감.
-
 ## 공통 규칙
 
 | 항목 | 규칙 |
