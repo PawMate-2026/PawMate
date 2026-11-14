@@ -197,14 +197,6 @@ erDiagram
 member, pet, post, walk, chat_room, chat_message, review, report 등 14개 테이블.
 전체 컬럼과 제약조건은 `schema.sql`을 기준으로 합니다.
 
-## v3.2 변경 사항
-
-| 구분 | 내용 |
-|---|---|
-| post | `introduction` 삭제. 작성자 소개는 `member.introduction`을 프로필로 조회 |
-| 회원 | 가입은 통합. 견주/도우미 구분은 계정이 아니라 글·산책 단위 |
-| pet | 사진을 DB에 저장: `image_data`(MEDIUMBLOB, 최대 2MB), `image_content_type` 추가 |
-| API | `GET /api/members/{memberId}`, `PUT /api/members/me/pets/{petId}/image`, `GET /api/pets/{petId}/image` 추가 |
 
 ## 참고
 
