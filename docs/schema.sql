@@ -1,8 +1,12 @@
 -- =====================================================
--- PawMate DB 스키마 v3.2 (MySQL 8.x, 14개 테이블)
--- API 명세와 같은 단어로 컬럼명을 통일함 (DB는 snake_case, API는 camelCase)
+-- PawMate DB 스키마 (MySQL 8.x, 14개 테이블)
+-- 최종 수정: 2026-11-15
+--
+-- 이름 규칙: API 명세와 같은 단어를 씀 (DB는 snake_case, API는 camelCase)
 --   예) walk_at <-> walkAt, active_region <-> activeRegion
 -- 상태값은 VARCHAR + 영문 코드 (Spring: @Enumerated(EnumType.STRING))
+-- 삭제는 실제로 지우지 않고 삭제 표시만 함 (post.visibility, pet.deleted_at, member.status)
+-- 사진은 파일이 아니라 DB(MEDIUMBLOB)에 직접 저장함
 -- ERDCloud 가져오기용으로 DB 생성/선택 문은 주석 처리
 -- =====================================================
 -- CREATE DATABASE IF NOT EXISTS pawmate DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -11,9 +15,9 @@
 -- 1. 회원 ------------------------------------------------
 CREATE TABLE member (
   member_id                BIGINT        NOT NULL AUTO_INCREMENT COMMENT '회원번호',
-  email                    VARCHAR(100)  NOT NULL COMMENT '로그인 ID(이메일)',
+  email                    VARCHAR(100)  NOT NULL COMMENT '로그인 ID(이메일, 탈퇴하면 withdrawn-{회원번호}@deleted.pawmate로 바뀜)',
   password_hash            VARCHAR(255)  NOT NULL COMMENT 'BCrypt 해시 (API의 password를 암호화해 저장)',
-  nickname                 VARCHAR(30)   NOT NULL COMMENT '닉네임',
+  nickname                 VARCHAR(30)   NOT NULL COMMENT '닉네임 (중복 불가, 탈퇴하면 탈퇴한회원{회원번호}로 바뀜)',
   gender                   VARCHAR(10)   NULL COMMENT '성별 (API 미사용)',
   profile_image            VARCHAR(255)  NULL COMMENT '프로필 사진 (API 미사용)',
   introduction             TEXT          NULL COMMENT '자기소개',
@@ -21,12 +25,15 @@ CREATE TABLE member (
   active_region_latitude   DOUBLE        NULL COMMENT '활동지역 위도',
   active_region_longitude  DOUBLE        NULL COMMENT '활동지역 경도',
   authority                VARCHAR(20)   NOT NULL DEFAULT 'USER' COMMENT '권한: USER / ADMIN (가입은 항상 USER, 관리자는 DB에서 지정)',
+  status                   VARCHAR(20)   NOT NULL DEFAULT 'ACTIVE' COMMENT '계정 상태: ACTIVE / WITHDRAWN(탈퇴, 개인정보 비움)',
   balance                  INT           NOT NULL DEFAULT 0 COMMENT '가상머니 잔액(원)',
   chat_notification        TINYINT(1)    NOT NULL DEFAULT 1 COMMENT '채팅 알림 설정',
   walk_status_notification TINYINT(1)    NOT NULL DEFAULT 1 COMMENT '산책 상태 알림 설정',
   created_at               DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '가입일시',
+  withdrawn_at             DATETIME      NULL COMMENT '탈퇴일시',
   PRIMARY KEY (member_id),
   UNIQUE KEY uk_member_email (email),
+  UNIQUE KEY uk_member_nickname (nickname),
   CONSTRAINT chk_member_balance CHECK (balance >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='회원';
 
@@ -87,10 +94,11 @@ CREATE TABLE post (
   address        VARCHAR(255) NOT NULL COMMENT '장소(주소)',
   latitude       DOUBLE       NOT NULL COMMENT '위도',
   longitude      DOUBLE       NOT NULL COMMENT '경도',
-  walk_at        DATETIME     NOT NULL COMMENT '산책 희망 날짜·시간',
-  price          INT          NOT NULL COMMENT '제시(견주글) / 희망(도우미글) 금액',
+  walk_at        DATETIME     NOT NULL COMMENT '산책 시작 가능 시각 (희망 시간대의 시작)',
+  walk_until     DATETIME     NOT NULL COMMENT '산책 종료 희망 시각 (희망 시간대의 끝)',
+  duration_minutes INT        NOT NULL COMMENT '산책 소요 시간(분)',
+  price          INT          NOT NULL COMMENT '처음 제시(견주글) / 희망(도우미글) 금액 (최종 금액은 reservation.price)',
   active_region  VARCHAR(100) NULL COMMENT '활동 지역 (도우미글만)',
-  available_time VARCHAR(100) NULL COMMENT '가능 시간 (도우미글만)',
   status         VARCHAR(20)  NOT NULL DEFAULT 'OPEN' COMMENT '모집 상태: OPEN / MATCHED / CLOSED',
   visibility     VARCHAR(20)  NOT NULL DEFAULT 'VISIBLE' COMMENT '노출 상태: VISIBLE / HIDDEN(관리자 조치) / DELETED(작성자 삭제, 소프트 삭제)',
   created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '작성일시',
@@ -100,6 +108,8 @@ CREATE TABLE post (
   KEY idx_post_geo (latitude, longitude),
   KEY idx_post_member (member_id),
   CONSTRAINT chk_post_price CHECK (price > 0),
+  CONSTRAINT chk_post_duration CHECK (duration_minutes BETWEEN 10 AND 180),
+  CONSTRAINT chk_post_window CHECK (TIMESTAMPDIFF(MINUTE, walk_at, walk_until) >= duration_minutes),
   CONSTRAINT fk_post_member FOREIGN KEY (member_id) REFERENCES member (member_id),
   CONSTRAINT fk_post_pet    FOREIGN KEY (pet_id)    REFERENCES pet (pet_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='게시글 (견주글/도우미글, 삭제는 소프트 삭제)';
@@ -139,19 +149,25 @@ CREATE TABLE chat_message (
 CREATE TABLE reservation (
   reservation_id BIGINT      NOT NULL AUTO_INCREMENT COMMENT '예약번호',
   room_id        BIGINT      NOT NULL COMMENT '채팅방번호 (방당 예약 1건)',
+  post_id        BIGINT      NOT NULL COMMENT '게시글번호 (글당 예약 1건, 동시 확정 방지)',
   owner_id       BIGINT      NOT NULL COMMENT '견주 역할 회원번호',
   helper_id      BIGINT      NOT NULL COMMENT '도우미 역할 회원번호',
   pet_id         BIGINT      NOT NULL COMMENT '산책 대상 반려견',
-  walk_at        DATETIME    NOT NULL COMMENT '확정된 산책 날짜·시간 (글 수정과 무관하게 보존)',
-  price          INT         NOT NULL COMMENT '확정 금액 (글 수정과 무관하게 보존)',
+  walk_at        DATETIME    NOT NULL COMMENT '확정된 산책 시작 시각 (글 수정과 무관하게 보존)',
+  walk_end_at    DATETIME    NOT NULL COMMENT '확정된 산책 종료 시각 (시작 + 소요 시간)',
+  price          INT         NOT NULL COMMENT '확정 시 견주가 입력한 최종 금액 (차감·지급 기준, 글 수정과 무관하게 보존)',
   request_note   TEXT        NULL COMMENT '요청사항',
   status         VARCHAR(20) NOT NULL DEFAULT 'CONFIRMED' COMMENT '예약 상태: CONFIRMED / CANCELED',
   created_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '확정일시',
   PRIMARY KEY (reservation_id),
   UNIQUE KEY uk_reservation_room (room_id),
+  UNIQUE KEY uk_reservation_post (post_id),
   KEY idx_reservation_owner (owner_id),
-  KEY idx_reservation_helper (helper_id),
+  KEY idx_reservation_helper_time (helper_id, walk_at, walk_end_at),
+  KEY idx_reservation_pet_time (pet_id, walk_at, walk_end_at),
   CONSTRAINT fk_reservation_room   FOREIGN KEY (room_id)   REFERENCES chat_room (room_id),
+  CONSTRAINT fk_reservation_post   FOREIGN KEY (post_id)   REFERENCES post (post_id),
+  CONSTRAINT chk_reservation_time  CHECK (walk_end_at > walk_at),
   CONSTRAINT fk_reservation_owner  FOREIGN KEY (owner_id)  REFERENCES member (member_id),
   CONSTRAINT fk_reservation_helper FOREIGN KEY (helper_id) REFERENCES member (member_id),
   CONSTRAINT fk_reservation_pet    FOREIGN KEY (pet_id)    REFERENCES pet (pet_id)
@@ -224,7 +240,7 @@ CREATE TABLE review (
   CONSTRAINT fk_review_target FOREIGN KEY (target_id) REFERENCES member (member_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='리뷰';
 
--- 13. 알림 (앱 내부 알림 + 푸시 발송 이력) -------------------
+-- 13. 알림 (앱 내부 알림, 같은 내용을 푸시로도 발송) --------
 CREATE TABLE notification (
   notification_id BIGINT      NOT NULL AUTO_INCREMENT COMMENT '알림번호',
   member_id       BIGINT      NOT NULL COMMENT '받는 회원',
