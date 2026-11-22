@@ -1,5 +1,17 @@
 <script setup>
+    import { onMounted } from 'vue';
+    import { useRouter} from 'vue-router'
+    import { tokenStorage} from '@/utils/tokenStorage'
+    //@ = src의 alias임
 
+    const router = useRouter();
+
+    onMounted(() => {
+        setTimeout(()=>{
+            const loggedIn = !!tokenStorage.getRefresh();
+            router.replace(loggedIn ? '/home' : '/login');
+        }, 1500);
+    });
 </script>
 
 <template>
