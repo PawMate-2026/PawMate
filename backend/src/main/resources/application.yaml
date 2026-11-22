@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: pawmate-backend
+  config:
+    import: optional:classpath:application-local.yaml
+  datasource:
+    url: jdbc:mysql://localhost:3306/pawmate
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Seoul
