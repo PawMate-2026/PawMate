@@ -8,7 +8,7 @@
 ## 주요 기능
 
 - **게시글** : 견주 글 / 산책 도우미 글
-- **채팅** : 게시글과 연결된 1:1 채팅
+- **채팅** : 게시글과 연결된 1:1 채팅 (WebSocket)
 - **지도** : 게시글 위치와 산책 진행 상태 표시
 - **마이페이지** : 프로필, 반려견 관리, 산책·거래내역, 설정
 - **리뷰** : 산책 후 별점과 후기
@@ -19,19 +19,148 @@
 |---|---|
 | 디자인 | Figma |
 | 프론트엔드 | Vue |
-| 백엔드 | Spring Boot |
-| 데이터베이스 | MySQL |
+| 백엔드 | Java 21, Spring Boot 4.1.3, Spring Data JPA, Spring Security, WebSocket |
+| 빌드 도구 | Gradle 9.9.2 (프로젝트에 포함된 Gradle Wrapper 사용) |
+| 데이터베이스 | MySQL 8.4 |
+
+## 프로젝트 구조
+
+```
+PawMate
+├── backend/    Spring Boot 백엔드 (Gradle 프로젝트)
+└── docs/       ERD, API 명세, DB 스키마(schema.sql)
+```
+
+백엔드 패키지는 도메인별로 나눕니다. 루트 패키지는 `com.pawmate`이고, 그 아래에 `member`, `pet`, `post`, `chat`, `reservation`, `walk`, `wallet`, `location`, `review`, `notification`, `report` 패키지가 있습니다. 각 도메인 안에 `entity`, (앞으로) `repository`, `service`, `controller`, `dto`를 둡니다.
 
 ## 문서
 
 - [ERD 설계](docs/ERD.md)
+- [API 명세](docs/API.md)
+- [DB 스키마 (schema.sql)](docs/schema.sql)
+
+## 백엔드 실행 방법
+
+> 처음 한 번은 설정이 필요합니다. 서버를 바로 실행하면 DB 접속 오류가 나는 것이 정상입니다.
+> DB는 **각자 자기 컴퓨터에** 설치해서 사용합니다. (팀원끼리 공유하지 않습니다.)
+
+### 개발 환경
+
+| 항목 | 버전 |
+|---|---|
+| JDK | 21 |
+| Spring Boot | 4.1.3 |
+| Gradle | 9.9.2 (Wrapper) |
+| MySQL | 8.4 (8.0.16 이상 필수, CHECK 제약 조건 때문) |
+| IDE | IntelliJ IDEA |
+
+### 1. 프로젝트 열기
+
+1. 레포를 클론하고 `develop` 브랜치에서 본인 브랜치를 만듭니다. ([브랜치 규칙](#브랜치-규칙) 참고)
+2. IntelliJ에서 `backend` 폴더를 엽니다. (`File > Open`에서 `backend` 선택)
+3. 오른쪽 아래에 뜨는 Gradle **Load**를 누릅니다.
+4. `Settings > Build, Execution, Deployment > Build Tools > Gradle`에서 **Gradle JVM이 21**인지 확인합니다.
+
+### 2. MySQL 설치
+
+1. MySQL 8.4를 설치합니다. (MySQL Installer / MySQL Configurator 사용)
+2. 설정 중 **포트는 3306**(기본값)을 그대로 두고, **root 비밀번호를 정해서 기억해 둡니다.**
+3. Windows 서비스로 등록해서 PC를 켤 때 자동으로 실행되게 두면 편합니다.
+   서버가 꺼져 있으면 `Win + R` > `services.msc`에서 MySQL 서비스를 시작합니다.
+4. HeidiSQL, MySQL Workbench 같은 DB 클라이언트를 설치합니다. (IntelliJ Database 도구도 가능)
+
+### 3. DB 만들고 스키마 적용
+
+DB 클라이언트로 `127.0.0.1:3306`, 사용자 `root`, 본인 비밀번호로 접속한 뒤 진행합니다.
+
+1. DB를 만듭니다.
+   ```sql
+   CREATE DATABASE IF NOT EXISTS pawmate DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+2. 왼쪽 목록에서 `pawmate` DB를 **선택한 상태에서** `docs/schema.sql`을 실행합니다.
+   (HeidiSQL: `파일 > SQL 파일 실행...`)
+   `schema.sql` 안의 `USE pawmate`는 주석 처리돼 있어서, DB를 선택하지 않으면 엉뚱한 DB에 만들어집니다.
+3. `pawmate` DB를 새로고침해서 **테이블 14개**가 보이면 성공입니다.
+
+### 4. 로컬 접속 설정 파일 만들기
+
+`backend/src/main/resources/application.yaml`에는 공통 설정만 있고 DB 아이디/비밀번호는 없습니다.
+각자 아래 파일을 **직접 만들어서** 본인 MySQL 정보를 넣습니다.
+
+- 파일 위치: `backend/src/main/resources/application-local.yaml`
+- `application-local.yaml.example`을 복사해서 이름을 바꾸거나, 아래 내용으로 직접 만듭니다.
+
+```yaml
+spring:
+  datasource:
+    username: root
+    password: "본인이_MySQL_설치할_때_정한_비밀번호"
+```
+
+- 비밀번호에 `#`, `:` 같은 특수문자가 있으면 따옴표로 감쌉니다.
+- 이 파일은 `.gitignore`에 들어 있어서 커밋되지 않습니다. **비밀번호가 담긴 파일은 절대 커밋하지 않습니다.**
+
+### 5. 실행
+
+IntelliJ에서 `PawmateBackendApplication`을 실행합니다. 터미널에서 실행하려면 `backend` 폴더에서 아래 명령을 사용합니다.
+
+```bash
+# Windows
+gradlew.bat bootRun
+
+# macOS / Linux
+./gradlew bootRun
+```
+
+콘솔에 `Started PawmateBackendApplication`이 나오면 성공입니다.
+
+### DB 스키마가 바뀌었을 때
+
+DB가 각자 컴퓨터에 따로 있기 때문에, `docs/schema.sql`이 수정되면 **모두 다시 적용**해야 합니다.
+서버가 `ddl-auto: validate`로 엔티티와 DB를 비교하므로, 맞지 않으면 서버가 실행되지 않습니다.
+개발 초기라 데이터는 지워도 괜찮습니다.
+
+```sql
+DROP DATABASE pawmate;
+CREATE DATABASE pawmate DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- 그다음 pawmate DB를 선택하고 최신 docs/schema.sql 다시 실행
+```
+
+### 자주 나는 문제
+
+| 증상 | 원인과 해결 |
+|---|---|
+| 실행하면 로그인 화면이 뜨거나 401이 나옴 | Spring Security 기본 동작이라 오류가 아닙니다. 로그인 설정은 앞으로 추가됩니다. |
+| `Schema-validation: ...` 에러 | `schema.sql`을 `pawmate` DB에 적용하지 않았거나, 엔티티와 스키마가 다릅니다. 에러 메시지에 어느 테이블/컬럼인지 나옵니다. |
+| `Access denied for user` | `application-local.yaml`의 아이디/비밀번호를 확인합니다. |
+| `Unknown database 'pawmate'` | 3번의 DB 생성을 하지 않았습니다. |
+| `Communications link failure`, `Connection refused` | MySQL 서버가 꺼져 있습니다. `services.msc`에서 MySQL 서비스를 시작합니다. |
+| `Public Key Retrieval is not allowed` | `application-local.yaml`에 `spring.datasource.url: jdbc:mysql://localhost:3306/pawmate?allowPublicKeyRetrieval=true`를 추가합니다. |
+| `gradlew build`가 테스트에서 실패 | 테스트가 DB에 접속하므로 위 설정이 끝나야 통과합니다. 임시로 `gradlew.bat build -x test`로 테스트를 제외할 수 있습니다. |
+
+## 브랜치 규칙
+
+| 브랜치 | 용도 |
+|---|---|
+| `main` | 배포용. 팀장이 관리합니다. |
+| `develop` | 개발 통합 브랜치. 여기에서 각자 브랜치를 만듭니다. |
+| `feature/이름` | 개인 작업 브랜치 (예: `feature/shinyoo`) |
+
+작업 순서
+
+1. `git checkout develop` > `git pull origin develop`으로 최신 상태를 받습니다.
+2. 본인 브랜치(`feature/이름`)로 이동해서 작업합니다. 오래된 브랜치는 `develop`을 먼저 받은 뒤 작업합니다.
+3. 작업한 내용을 push하고, GitHub에서 **base `develop` ← compare `feature/이름`** Pull Request를 만듭니다.
+4. 팀장이 확인한 뒤 병합합니다.
+
+커밋 메시지는 `종류: 내용` 형식을 사용합니다. (예: `feat: 회원가입 API 추가`, `fix: 채팅 읽음 처리 오류 수정`, `docs: API 명세 수정`, `chore: 빌드 설정 변경`)
 
 ## 팀원
 
 | 이름 | 역할 |
 |---|---|
 | 권소진 | 팀장 - ERD |
-| 김혜진 | Pigma 디자인 |
+| 김혜진 | Figma 디자인 |
 | 최원희 | Vue |
 | 서윤진 | ERD |
 | 김신유 | ERD, API명세서 |
