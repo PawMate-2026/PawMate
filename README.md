@@ -19,9 +19,9 @@
 |---|---|
 | 디자인 | Figma |
 | 프론트엔드 | Vue |
-| 백엔드 | Java 21, Spring Boot 4.1.3, Spring Data JPA, Spring Security, WebSocket |
+| 백엔드 | Java 21, Spring Boot 4.1.3, Spring Data JPA(Hibernate), Spring Security, WebSocket |
 | 빌드 도구 | Gradle 9.9.2 (프로젝트에 포함된 Gradle Wrapper 사용) |
-| 데이터베이스 | MySQL 8.4 |
+| 데이터베이스 | MySQL 8.4 (JPA로 연결, MyBatis 사용 안 함) |
 
 ## 프로젝트 구조
 
@@ -32,6 +32,22 @@ PawMate
 ```
 
 백엔드 패키지는 도메인별로 나눕니다. 루트 패키지는 `com.pawmate`이고, 그 아래에 `member`, `pet`, `post`, `chat`, `reservation`, `walk`, `wallet`, `location`, `review`, `notification`, `report` 패키지가 있습니다. 각 도메인 안에 `entity`, (앞으로) `repository`, `service`, `controller`, `dto`를 둡니다.
+
+## DB 접근 방식
+
+이 프로젝트는 **MyBatis가 아니라 JPA(Spring Data JPA + Hibernate)**로 DB에 연결합니다.
+
+- 테이블과 매핑되는 **엔티티**가 `com.pawmate.<도메인>.entity`에 있습니다. (14개)
+- SQL을 직접 쓰지 않고 `JpaRepository`를 상속한 **Repository 인터페이스**로 저장·조회합니다.
+  ```java
+  public interface MemberRepository extends JpaRepository<Member, Long> {
+      Optional<Member> findByEmail(String email);
+  }
+  ```
+- **테이블은 `docs/schema.sql`이 기준**입니다. `ddl-auto: validate` 설정이라 JPA가 테이블을 자동으로 만들거나 바꾸지 않고, 엔티티와 DB가 맞는지만 확인합니다.
+- 엔티티를 수정하면 `schema.sql`과 맞는지 확인하고, 다르면 팀에 공유합니다. 맞지 않으면 서버가 실행되지 않습니다.
+- MyBatis 설정(Mapper XML, `@Mapper`)은 사용하지 않으므로 추가하지 않습니다.
+- 엔티티 규칙: `@Getter` + `@NoArgsConstructor(access = PROTECTED)` + `@Builder`, 연관관계는 `LAZY`로 합니다. API 응답은 엔티티가 아니라 **DTO**로 반환합니다. (비밀번호 해시 노출과 직렬화 오류를 막기 위해서입니다.)
 
 ## 문서
 
@@ -48,7 +64,7 @@ PawMate
 
 | 항목 | 버전 |
 |---|---|
-| JDK | 21 |
+| JDK | 21 (Oracle OpenJDK, Eclipse Temurin 등 공급업체는 상관없음) |
 | Spring Boot | 4.1.3 |
 | Gradle | 9.9.2 (Wrapper) |
 | MySQL | 8.4 (8.0.16 이상 필수, CHECK 제약 조건 때문) |
@@ -56,10 +72,13 @@ PawMate
 
 ### 1. 프로젝트 열기
 
-1. 레포를 클론하고 `develop` 브랜치에서 본인 브랜치를 만듭니다. ([브랜치 규칙](#브랜치-규칙) 참고)
-2. IntelliJ에서 `backend` 폴더를 엽니다. (`File > Open`에서 `backend` 선택)
-3. 오른쪽 아래에 뜨는 Gradle **Load**를 누릅니다.
+1. 레포를 **ZIP이 아니라 `git clone`으로** 받고, `develop` 브랜치에서 본인 브랜치를 만듭니다. ([브랜치 규칙](#브랜치-규칙) 참고)
+2. IntelliJ에서 **저장소 최상위(`PawMate`)가 아니라 `backend` 폴더**를 엽니다. (`열기`에서 `PawMate/backend` 선택)
+   최상위를 열면 Gradle 프로젝트로 인식되지 않아 Gradle 창, 클래스 아이콘, 실행(▶) 버튼이 나타나지 않습니다.
+3. 오른쪽 아래에 뜨는 Gradle **Load**를 누릅니다. (처음에는 라이브러리를 받느라 몇 분 걸립니다.)
 4. `Settings > Build, Execution, Deployment > Build Tools > Gradle`에서 **Gradle JVM이 21**인지 확인합니다.
+   JDK 21이 없으면 `Project Structure(Ctrl + Alt + Shift + S) > SDK > + > JDK 다운로드`에서 받습니다.
+   IntelliJ 다운로드가 멈추면 PowerShell에서 `winget install EclipseAdoptium.Temurin.21.JDK`로 설치한 뒤 IntelliJ에 추가합니다.
 
 ### 2. MySQL 설치
 
@@ -68,6 +87,8 @@ PawMate
 3. Windows 서비스로 등록해서 PC를 켤 때 자동으로 실행되게 두면 편합니다.
    서버가 꺼져 있으면 `Win + R` > `services.msc`에서 MySQL 서비스를 시작합니다.
 4. HeidiSQL, MySQL Workbench 같은 DB 클라이언트를 설치합니다. (IntelliJ Database 도구도 가능)
+5. 이전에 설치한 MySQL(예: 8.0)이 남아 있으면 포트 3306이 겹칠 수 있으니 먼저 제거합니다.
+6. PC 이름이나 사용자 이름이 한글이면 설치 중 오류가 날 수 있습니다. 아래 [자주 나는 문제](#자주-나는-문제)를 참고합니다.
 
 ### 3. DB 만들고 스키마 적용
 
@@ -88,7 +109,7 @@ DB 클라이언트로 `127.0.0.1:3306`, 사용자 `root`, 본인 비밀번호로
 각자 아래 파일을 **직접 만들어서** 본인 MySQL 정보를 넣습니다.
 
 - 파일 위치: `backend/src/main/resources/application-local.yaml`
-- `application-local.yaml.example`을 복사해서 이름을 바꾸거나, 아래 내용으로 직접 만듭니다.
+- `application-local.yaml.example`이 있으면 복사해서 이름을 바꾸고, 없으면 아래 내용으로 직접 만듭니다.
 
 ```yaml
 spring:
@@ -97,7 +118,7 @@ spring:
     password: "본인이_MySQL_설치할_때_정한_비밀번호"
 ```
 
-- 비밀번호에 `#`, `:` 같은 특수문자가 있으면 따옴표로 감쌉니다.
+- 비밀번호에 `#`, `:` 같은 특수문자가 있거나 숫자로만 되어 있으면 따옴표로 감쌉니다.
 - 이 파일은 `.gitignore`에 들어 있어서 커밋되지 않습니다. **비밀번호가 담긴 파일은 절대 커밋하지 않습니다.**
 
 ### 5. 실행
@@ -113,6 +134,7 @@ gradlew.bat bootRun
 ```
 
 콘솔에 `Started PawmateBackendApplication`이 나오면 성공입니다.
+`gradlew bootRun`은 서버가 켜져 있는 동안 `80% EXECUTING`에서 멈춘 것처럼 보이는데, 정상입니다. 끄려면 `Ctrl + C`를 누릅니다.
 
 ### DB 스키마가 바뀌었을 때
 
@@ -136,7 +158,11 @@ CREATE DATABASE pawmate DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 | `Unknown database 'pawmate'` | 3번의 DB 생성을 하지 않았습니다. |
 | `Communications link failure`, `Connection refused` | MySQL 서버가 꺼져 있습니다. `services.msc`에서 MySQL 서비스를 시작합니다. |
 | `Public Key Retrieval is not allowed` | `application-local.yaml`에 `spring.datasource.url: jdbc:mysql://localhost:3306/pawmate?allowPublicKeyRetrieval=true`를 추가합니다. |
+| `No matching toolchains found ... languageVersion=21` | PC에 JDK 21이 없습니다. 1번의 JDK 21 설치를 합니다. |
 | `gradlew build`가 테스트에서 실패 | 테스트가 DB에 접속하므로 위 설정이 끝나야 통과합니다. 임시로 `gradlew.bat build -x test`로 테스트를 제외할 수 있습니다. |
+| `gradlew bootRun`이 80%에서 멈춘 것처럼 보임 | 서버가 실행 중이라 정상입니다. 로그에 `Started PawmateBackendApplication`이 있으면 성공입니다. |
+| IntelliJ에서 클래스 아이콘, ▶ 버튼, Gradle 창이 안 보임 | 저장소 최상위(`PawMate`)가 아니라 `backend` 폴더를 프로젝트로 열어야 합니다. |
+| MySQL 설치 중 `Initializing database` 실패, 로그에 `?뚯쭊??bin.index not found` 같은 깨진 글자 | PC 이름이 한글이면 MySQL이 로그 파일 이름을 한글로 만들다 실패합니다. `C:\ProgramData\MySQL\MySQL Server 8.4\my.ini`의 `log-bin`, `log-error`, `general_log_file`, `slow_query_log_file` 값을 영문으로 바꾼 뒤 `Data` 폴더를 지우고 다시 초기화하거나, PC 이름을 영문으로 바꾸고 재부팅합니다. |
 
 ## 브랜치 규칙
 
@@ -154,6 +180,7 @@ CREATE DATABASE pawmate DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 4. 팀장이 확인한 뒤 병합합니다.
 
 커밋 메시지는 `종류: 내용` 형식을 사용합니다. (예: `feat: 회원가입 API 추가`, `fix: 채팅 읽음 처리 오류 수정`, `docs: API 명세 수정`, `chore: 빌드 설정 변경`)
+테스트용 커밋이나 `.idea` 폴더, 비밀번호가 든 파일은 올리지 않습니다.
 
 ## 팀원
 
