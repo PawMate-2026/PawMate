@@ -64,7 +64,7 @@ PawMate
 
 | 항목 | 버전 |
 |---|---|
-| JDK | 21 (Oracle OpenJDK, Eclipse Temurin 등 공급업체는 상관없음) |
+| JDK | 21 (**Eclipse Temurin 21로 통일**) |
 | Spring Boot | 4.1.3 |
 | Gradle | 9.9.2 (Wrapper) |
 | MySQL | 8.4 (8.0.16 이상 필수, CHECK 제약 조건 때문) |
@@ -77,8 +77,10 @@ PawMate
    최상위를 열면 Gradle 프로젝트로 인식되지 않아 Gradle 창, 클래스 아이콘, 실행(▶) 버튼이 나타나지 않습니다.
 3. 오른쪽 아래에 뜨는 Gradle **Load**를 누릅니다. (처음에는 라이브러리를 받느라 몇 분 걸립니다.)
 4. `Settings > Build, Execution, Deployment > Build Tools > Gradle`에서 **Gradle JVM이 21**인지 확인합니다.
-   JDK 21이 없으면 `Project Structure(Ctrl + Alt + Shift + S) > SDK > + > JDK 다운로드`에서 받습니다.
-   IntelliJ 다운로드가 멈추면 PowerShell에서 `winget install EclipseAdoptium.Temurin.21.JDK`로 설치한 뒤 IntelliJ에 추가합니다.
+   JDK는 **Eclipse Temurin 21로 통일**합니다. (공급업체가 달라도 21이면 동작하지만, 환경 차이를 줄이기 위해 맞춥니다.)
+   - 설치(PowerShell): `winget install EclipseAdoptium.Temurin.21.JDK`
+   - 확인: `java -version` 결과에 `Temurin`과 `21`이 보이면 됩니다. (설치 후 PowerShell을 새로 열어서 확인합니다.)
+   - IntelliJ에서 받을 때는 `Project Structure(Ctrl + Alt + Shift + S) > SDK > + > JDK 다운로드`에서 버전 **21**, 공급업체 **Eclipse Temurin**을 고릅니다. 다운로드가 멈추면 위의 `winget`으로 설치한 뒤 `+ > JDK 추가`로 설치 폴더(`C:\Program Files\Eclipse Adoptium\jdk-21...`)를 지정합니다.
 
 ### 2. MySQL 설치
 
