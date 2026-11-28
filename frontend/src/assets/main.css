@@ -5,10 +5,61 @@
 }
 /* 공통 크기 */
 #app {
-    width: 90%;
+    /* width: 90%; */
     max-width: 402px;
-    /* background-color: rgb(75, 126, 172); */
-    /* margin: auto; */
-    height: 874px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     border: 1px solid #555;
+}
+.globalWidth {
+    border-top: 1px solid #555;
+    /* background-color: rgb(75, 126, 172); */
+    margin: auto;
+    height: 874px;
+    background-color: antiquewhite;
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+:root {
+    font-size: 16px;
+}
+/* 로그인 - 회원가입 공통 헤더/ logo */
+.SettingHead {
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    
+}
+.SettingHead p {
+    font-weight: 400;
+    font-size: 1rem;
+}
+
+.logoTitle {
+      font-family: "Rubik Spray Paint", system-ui;
+      font-weight: 100;
+      font-size: 3rem;
+}
+.lts {
+    color: #B4DC00;
+}
+.logo {
+    background: url(../assets/logo.png);
+    background-repeat: no-repeat;
+    background-size: cover;
+    width: 144px;
+    aspect-ratio: 1/1;
+}
+
+.SettingHead {
+    height: 6rem;
+}
+/* ------공통 푸터 */
+footer {
+    height: 5rem;
+    background-color: aqua;
 }
