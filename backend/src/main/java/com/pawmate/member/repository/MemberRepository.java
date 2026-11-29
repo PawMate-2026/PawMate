@@ -18,4 +18,13 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from Member m where m.id = :id")
     Optional<Member> findByIdForUpdate(@Param("id") Long id);
+
+    /** 로그인용 이메일 조회 */
+    Optional<Member> findByEmail(String email);
+
+    /** 이메일 중복 확인 (탈퇴 회원은 이메일이 익명화되어 있어 걸리지 않음) */
+    boolean existsByEmail(String email);
+
+    /** 닉네임 중복 확인 */
+    boolean existsByNickname(String nickname);
 }
