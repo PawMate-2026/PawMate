@@ -12,18 +12,27 @@ import { createRouter, createWebHistory } from "vue-router";
 
 import SplashScreen from "../components/SplashScreen.vue";
 import HomeView from "../views/mainview/HomeView.vue";
+// 메인 로그인 - 서브페이지 (회원가입)
 import LoginView from "../views/loginviews/LoginView.vue";
+import SignUpView from "../views/loginviews/SignUpView.vue";
+
 import ChattingView from "../views/mainview/ChattingView.vue";
 import MapView from "../views/mainview/MapView.vue";
 import MyPageView from "../views/mainview/MyPageView.vue";
 
 const routes = [
+  // 시작화면
   { path: "/", name: "splash", component: SplashScreen },
   { path: "/home", name: "home", component: HomeView },
+  // 메인 로그인과 서브페이지
   { path: "/login", name: "login", component: LoginView },
+  { path: "/login/signup", name: "signup", component: SignUpView },
+
+  // 
   { path: "/chatting", name: "chatting", component: ChattingView },
   { path: "/map", name: "map", component: MapView },
   { path: "/mypage", name: "mypage", component: MyPageView },
+
 ];
 // 대응표 만들기
 

@@ -7,6 +7,7 @@ import SplashScreen from './components/SplashScreen.vue'
   <RouterView />
   <nav class="tab-bar">
     <RouterLink to="/"></RouterLink>
+    <RouterLink to="/home"></RouterLink>
     <RouterLink to="/chatting"></RouterLink>
     <RouterLink to="/map"></RouterLink>
     <RouterLink to="/mypage"></RouterLink>

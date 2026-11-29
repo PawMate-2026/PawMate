@@ -17,7 +17,7 @@
     /* background-color: rgb(75, 126, 172); */
     margin: auto;
     height: 874px;
-    background-color: antiquewhite;
+    /* background-color: antiquewhite; */
     width: 90%;
     display: flex;
     flex-direction: column;
@@ -26,13 +26,19 @@
 
 :root {
     font-size: 16px;
+    --main-color: #B4DC00;
+    --sub-color: #B3B3B3;
+    --font-16: 1rem;
+    --font-14:0.875rem;
+    --font-12: 0.75rem;
 }
 /* 로그인 - 회원가입 공통 헤더/ logo */
 .SettingHead {
     display: flex;
     justify-content: center;
     align-items: end;
-    
+    height: 6rem;
+    flex-shrink: 0;
 }
 .SettingHead p {
     font-weight: 400;
@@ -55,11 +61,9 @@
     aspect-ratio: 1/1;
 }
 
-.SettingHead {
-    height: 6rem;
-}
 /* ------공통 푸터 */
 footer {
     height: 5rem;
-    background-color: aqua;
+    /* background-color: aqua; */
+    flex-shrink: 0;
 }
