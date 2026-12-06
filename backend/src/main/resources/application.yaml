@@ -14,3 +14,13 @@ spring:
       hibernate:
         jdbc:
           time_zone: Asia/Seoul
+
+pawmate:
+  security:
+    permit-all: true   # 임시: JWT 로그인 완성 전까지 테스트용. 완성되면 false
+  jwt:
+    secret: ""                    # 서명 비밀키. 각자 application-local.yaml에 32자 이상으로 넣음 (비우면 서버 켤 때마다 임시 키 사용)
+    access-token-validity: 30m    # accessToken 유효시간
+    refresh-token-validity: 14d   # refreshToken 유효시간
+  cors:
+    allowed-origin-patterns: http://localhost:*,http://127.0.0.1:*,https://*.ngrok-free.app,https://*.trycloudflare.com
