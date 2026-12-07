@@ -3,7 +3,7 @@ import SplashScreen from './components/SplashScreen.vue'
 </script>
 
 <template>
-  <SplashScreen/>
+  <!-- <SplashScreen/> -->
   <RouterView />
   <nav class="tab-bar">
     <RouterLink to="/"></RouterLink>

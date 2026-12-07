@@ -16,6 +16,8 @@ import LoginView from "../views/loginviews/LoginView.vue";
 import ChattingView from "../views/mainview/ChattingView.vue";
 import MapView from "../views/mainview/MapView.vue";
 import MyPageView from "../views/mainview/MyPageView.vue";
+import PostWriteView from "../views/postviews/PostWriteView.vue";
+import PostDetailView from "../views/postviews/PostDetailView.vue";
 
 const routes = [
   { path: "/", name: "splash", component: SplashScreen },
@@ -24,6 +26,9 @@ const routes = [
   { path: "/chatting", name: "chatting", component: ChattingView },
   { path: "/map", name: "map", component: MapView },
   { path: "/mypage", name: "mypage", component: MyPageView },
+  // 게시글: /posts/write 를 /posts/:id 보다 위에 둬야 "write"가 id로 인식되지 않아요
+  { path: "/posts/write", name: "postWrite", component: PostWriteView },
+  { path: "/posts/:id", name: "postDetail", component: PostDetailView },
 ];
 // 대응표 만들기
 
