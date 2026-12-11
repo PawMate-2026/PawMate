@@ -11,28 +11,39 @@ import { createRouter, createWebHistory } from "vue-router";
 // 그래서 이 파일에서 createRouter(...), createWebHistory()를 호출하기 전에 위에서 먼저 꺼내오는 겁니다. 안 꺼내면 “createRouter is not defined”(그런 건 모른다) 에러가 나요.
 
 import SplashScreen from "../components/SplashScreen.vue";
-import HomeView from "../views/mainview/HomeView.vue";
+import HomeView from "../views/main-view/HomeView.vue";
 // 메인 로그인 - 서브페이지 (회원가입)
-import LoginView from "../views/loginviews/LoginView.vue";
-import SignUpView from "../views/loginviews/SignUpView.vue";
+import LoginView from "../views/login-views/LoginView.vue";
+import SignUpView from "../views/login-views/SignUpView.vue";
 
-import ChattingView from "../views/mainview/ChattingView.vue";
-import MapView from "../views/mainview/MapView.vue";
-import MyPageView from "../views/mainview/MyPageView.vue";
+import ChattingView from "../views/main-view/ChattingView.vue";
+import MapView from "../views/main-view/MapView.vue";
+import MyPageView from "../views/main-view/MyPageView.vue";
 
 const routes = [
+
+  // ---------------------------------------------------------
+  // 최원희 코드
+  // ---------------------------------------------------------
   // 시작화면
   { path: "/", name: "splash", component: SplashScreen },
   { path: "/home", name: "home", component: HomeView },
   // 메인 로그인과 서브페이지
   { path: "/login", name: "login", component: LoginView },
   { path: "/login/signup", name: "signup", component: SignUpView },
-
-  // 
+  { path: "/mypage", name: "mypage", component: MyPageView },
+  // ---------------------------------------------------------
+  // 김혜진 코드
+  // ---------------------------------------------------------
   { path: "/chatting", name: "chatting", component: ChattingView },
   { path: "/map", name: "map", component: MapView },
-  { path: "/mypage", name: "mypage", component: MyPageView },
 
+
+
+
+  
+
+  
 ];
 // 대응표 만들기
 
