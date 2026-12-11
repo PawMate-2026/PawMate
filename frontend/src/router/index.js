@@ -25,17 +25,20 @@ const routes = [
   // ---------------------------------------------------------
   // 최원희 코드
   // ---------------------------------------------------------
-  // 시작화면
+  // 시작 로딩 화면
   { path: "/", name: "splash", component: SplashScreen },
-  { path: "/home", name: "home", component: HomeView },
-  // 메인 로그인과 서브페이지
+  // 로그인과 회원가입
   { path: "/login", name: "login", component: LoginView },
   { path: "/login/signup", name: "signup", component: SignUpView },
+  // 채팅 페이지
+  { path: "/chatting", name: "chatting", component: ChattingView },
+  // 마이페이지
   { path: "/mypage", name: "mypage", component: MyPageView },
+  
   // ---------------------------------------------------------
   // 김혜진 코드
   // ---------------------------------------------------------
-  { path: "/chatting", name: "chatting", component: ChattingView },
+  { path: "/home", name: "home", component: HomeView },
   { path: "/map", name: "map", component: MapView },
 
 
