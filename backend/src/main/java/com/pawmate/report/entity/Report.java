@@ -79,4 +79,22 @@ public class Report {
         this.reasonType = reasonType;
         this.reasonDetail = reasonDetail;
     }
+
+    /** 처리 완료(RESOLVED)나 반려(REJECTED)된 신고인지. 끝난 신고는 다시 바꿀 수 없다. */
+    public boolean isClosed() {
+        return status == ReportStatus.RESOLVED || status == ReportStatus.REJECTED;
+    }
+
+    /**
+     * 관리자가 신고를 처리한다. 상태, 처리한 관리자, 처리 시각을 한 번에 바꾼다.
+     * 메모를 안 보내면(null) 전에 적어 둔 메모를 그대로 둔다.
+     */
+    public void handle(ReportStatus status, Member admin, String adminMemo) {
+        this.status = status;
+        this.handledBy = admin;
+        this.handledAt = LocalDateTime.now();
+        if (adminMemo != null) {
+            this.adminMemo = adminMemo;
+        }
+    }
 }

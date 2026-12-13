@@ -130,4 +130,9 @@ public class Post {
     public void markMatched() {
         this.status = PostStatus.MATCHED;
     }
+
+    /** 관리자가 글을 숨기거나(HIDDEN) 다시 보이게(VISIBLE) 한다. 삭제(DELETED) 여부 검사는 서비스에서 한다. */
+    public void changeVisibility(PostVisibility visibility) {
+        this.visibility = visibility;
+    }
 }
