@@ -9,7 +9,7 @@ const globalAxios = axios.create({
 });
 
 globalAxios.interceptors.request.use((config)=>{
-    const token = localStorage.getItem
+    const token = localStorage.getAccess()
     if(token) config.headers.Authorization = `Bearer ${token}`
 
     return config

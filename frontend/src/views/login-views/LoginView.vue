@@ -46,24 +46,6 @@ const password = ref("");
             <RouterLink to="/login/signup" class="signUp">회원가입</RouterLink>
           </div>
         </div>
-        <div class="loginSec">
-          <div class="otherLoginComment">
-            <hr />
-            <p>다른 계정으로 로그인하기</p>
-            <hr />
-          </div>
-          <div class="otherLogin">
-            <a href=""
-              ><img src="../../assets/flat-color-icons_google.png" alt=""
-            /></a>
-            <a href=""
-              ><img src="../../assets/thesvg-color_naver.png" alt=""
-            /></a>
-            <a href=""
-              ><img src="../../assets/thesvg-color_kakaotalk.png" alt=""
-            /></a>
-          </div>
-        </div>
       </div>
     </main>
     <footer></footer>
@@ -161,55 +143,5 @@ input {
 }
 .loginBtn:hover {
   cursor: pointer;
-}
-/* other login */
-.loginSec {
-}
-
-.otherLoginComment {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  /* flex: 1 2 1; */
-  gap: 22px;
-  color: var(--sub-color);
-  font-size: var(--font-12);
-}
-.otherLoginComment p {
-  color: #929292;
-}
-.otherLoginComment hr {
-  border: none;
-  border-top: 1px solid;
-  margin: 0;
-  flex: 1;
-}
-/* sns icons */
-.loginSec {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5625rem;
-}
-.otherLogin {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
-  width: 100%;
-  gap: 1rem;
-}
-.otherLogin a {
-  width: 102px;
-  height: 42px;
-  display: flex;
-  justify-content: center;
-  text-align: center;
-  box-shadow: 0px 0px 2px #0000002c;
-  align-items: center;
-  border-radius: 100px;
-}
-.otherLogin img {
-  width: auto;
-  height: auto;
 }
 </style>
