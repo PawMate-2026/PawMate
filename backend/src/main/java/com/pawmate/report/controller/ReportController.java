@@ -15,13 +15,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** 신고 창구 : 신고서 받아서 이름표 확인하고 ReportService로 넘김 */
 @RestController
 @RequiredArgsConstructor
 public class ReportController {
 
     private final ReportService reportService;
 
-    /** 게시글 신고 */
+    /** 게시글 신고 (어떤 요청 받을지) */
     @PostMapping("/api/posts/{postId}/reports")
     @ResponseStatus(HttpStatus.CREATED)
     public ReportCreateResponse create(@AuthenticationPrincipal AuthMember me,
@@ -30,7 +31,8 @@ public class ReportController {
         return reportService.create(requireLogin(me), postId, request);
     }
 
-    /** permit-all 모드에서 토큰/X-Test-Member-Id 헤더 없이 부르면 me가 null이다. */
+    /** 테스트(permit-all) 모드라 이름표 없이도 문 열려있음
+     * X-Test-Member-Id 헤더 없이 부르면 me가 null이라 401로 돌려보냄 */
     private Long requireLogin(AuthMember me) {
         if (me == null) {
             throw ApiException.unauthorized("인증이 필요합니다.");
