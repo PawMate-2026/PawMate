@@ -19,6 +19,7 @@ import SignUpView from "../views/login-views/SignUpView.vue";
 import ChattingView from "../views/main-view/ChattingView.vue";
 import MapView from "../views/main-view/MapView.vue";
 import MyPageView from "../views/main-view/MyPageView.vue";
+import ProfileSetting from "../views/login-views/ProfileSetting.vue";
 
 const routes = [
 
@@ -29,7 +30,8 @@ const routes = [
   { path: "/", name: "splash", component: SplashScreen },
   // 로그인과 회원가입
   { path: "/login", name: "login", component: LoginView },
-  { path: "/login/signup", name: "signup", component: SignUpView },
+  { path: "/login/sign-up", name: "sign-up", component: SignUpView },
+  { path: "/login/sign-up/profile-setting", name: "profile-setting", component: ProfileSetting },
   // 채팅 페이지
   { path: "/chatting", name: "chatting", component: ChattingView },
   // 마이페이지

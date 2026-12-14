@@ -12,7 +12,7 @@
     justify-content: center;
     border: 1px solid #555;
 }
-.globalWidth {
+.global-width {
     border-top: 1px solid #555;
     /* background-color: rgb(75, 126, 172); */
     margin: auto;
@@ -32,20 +32,10 @@
     --font-14:0.875rem;
     --font-12: 0.75rem;
 }
-/* 로그인 - 회원가입 공통 헤더/ logo */
-.SettingHead {
-    display: flex;
-    justify-content: center;
-    align-items: end;
-    height: 6rem;
-    flex-shrink: 0;
-}
-.SettingHead p {
-    font-weight: 400;
-    font-size: 1rem;
-}
+/* 로그인 - 회원가입 공통 헤더 */
 
-.logoTitle {
+/* LOGO */
+.logo-title {
       font-family: "Rubik Spray Paint", system-ui;
       font-weight: 100;
       font-size: 3rem;

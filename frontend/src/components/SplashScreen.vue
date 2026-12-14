@@ -15,9 +15,9 @@
 </script>
 
 <template>
-    <div class="globalWidth">
+    <div class="global-width">
         <main>
-            <h1 class="logoTitle">Paw <span class="lts">Mate</span></h1>
+            <h1 class="logo-title">Paw <span class="lts">Mate</span></h1>
             <div class="logo"></div>
         </main>
     </div>

@@ -3,22 +3,21 @@ import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import { faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { ref } from "vue";
+import AppHeader from "../../components/AppHeader.vue";
 
 const email = ref("");
 const password = ref("");
 </script>
 <template>
-  <div class="globalWidth">
-    <header class="SettingHead">
-      <p>로그인</p>
-    </header>
-    <main>
-      <h1 class="logoTitle">Paw <span class="lts">Mate</span></h1>
+  <div class="global-width">
+      <AppHeader title="로그인"/>
+    <main class="page-main">
+      <h1 class="logo-title">Paw <span class="lts">Mate</span></h1>
       <div class="logo"></div>
       <div class="loginBox">
-        <div class="loginFr">
-          <div class="idPass">
-            <div class="idIcon">
+        <div class="login-fr">
+          <div class="id-pass">
+            <div class="id-icon">
               <FontAwesomeIcon :icon="faUser" class="FontAwesomeIcon" />
               <input
                 type="email"
@@ -28,7 +27,7 @@ const password = ref("");
               />
             </div>
             <!-- <p class="emailWarning" v-if="email === ''">이메일을 입력해주세요</p> -->
-            <div class="passIcon">
+            <div class="pass-icon">
               <FontAwesomeIcon :icon="faLock" class="FontAwesomeIcon" />
               <FontAwesomeIcon :icon="faEyeSlash" class="rightIcon" />
               <input
@@ -39,11 +38,11 @@ const password = ref("");
               />
             </div>
           </div>
-          <div class="loginSignUp">
+          <div class="login-sign-up">
             <form action="">
-              <button class="loginBtn" >로그인</button>
+              <button class="login-btn" >로그인</button>
             </form>
-            <RouterLink to="/login/signup" class="signUp">회원가입</RouterLink>
+            <RouterLink to="/login/sign-up" class="sign-up">회원가입</RouterLink>
           </div>
         </div>
       </div>
@@ -56,11 +55,11 @@ const password = ref("");
   color: red;
 }
 
-main {
+.page-main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 100%;
+  flex: 1;                 /* height: 100% 대신 */
   margin-top: 3.1875rem;
 }
 /* login */
@@ -73,21 +72,19 @@ main {
   margin-top: 2.0625rem;
 }
 
-.loginFr {
+.login-fr {
   display: flex;
   flex-direction: column;
   gap: 42px;
 }
 
-.loginFr .idPass {
+.login-fr .id-pass {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.idPass .idIcon {
-}
-.idIcon {
+.id-icon {
   position: relative;
 }
 input {
@@ -96,7 +93,7 @@ input {
   border-radius: 50px;
   border: 0.5px solid #b3b3b3;
 }
-.passIcon {
+.pass-icon {
   position: relative;
 }
 .FontAwesomeIcon {
@@ -122,7 +119,7 @@ input {
   padding-left: 58px;
 }
 /* 로그인 버튼란 */
-.loginBtn {
+.login-btn {
   width: 100%;
   font-size: var(--font-16);
   background-color: var(--main-color);
@@ -132,7 +129,7 @@ input {
   color: #fff;
   font-weight: 600;
 }
-.signUp {
+.sign-up {
   text-underline-offset: 5px;
   color: #000;
   width: 100%;
@@ -141,7 +138,7 @@ input {
   font-size: var(--font-14);
   margin-top: 0.8125rem;
 }
-.loginBtn:hover {
+.login-btn:hover {
   cursor: pointer;
 }
 </style>
