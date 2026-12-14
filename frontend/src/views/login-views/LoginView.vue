@@ -3,14 +3,14 @@ import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import { faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { ref } from "vue";
-import AppHeader from "../../components/AppHeader.vue";
+import AuthHeader from "../../components/AuthHeader.vue";
 
 const email = ref("");
 const password = ref("");
 </script>
 <template>
   <div class="global-width">
-      <AppHeader title="로그인"/>
+    <AuthHeader title="로그인" />
     <main class="page-main">
       <h1 class="logo-title">Paw <span class="lts">Mate</span></h1>
       <div class="logo"></div>
@@ -40,9 +40,11 @@ const password = ref("");
           </div>
           <div class="login-sign-up">
             <form action="">
-              <button class="login-btn" >로그인</button>
+              <button class="login-btn">로그인</button>
             </form>
-            <RouterLink to="/login/sign-up" class="sign-up">회원가입</RouterLink>
+            <RouterLink to="/login/sign-up" class="sign-up"
+              >회원가입</RouterLink
+            >
           </div>
         </div>
       </div>
@@ -59,7 +61,7 @@ const password = ref("");
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;                 /* height: 100% 대신 */
+  flex: 1; /* height: 100% 대신 */
   margin-top: 3.1875rem;
 }
 /* login */
@@ -91,7 +93,7 @@ input {
   width: 100%;
   padding: 15px 58px;
   border-radius: 50px;
-  border: 0.5px solid #b3b3b3;
+  border: 0.5px solid var(--sub-color);
 }
 .pass-icon {
   position: relative;
@@ -100,13 +102,13 @@ input {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  color: #b3b3b3;
+  color: var(--sub-color);
   left: 22px;
 }
 .rightIcon {
   top: 50%;
   transform: translateY(-50%);
-  color: #b3b3b3;
+  color: var(--sub-color);
   position: absolute;
   right: 22px;
 }
@@ -121,7 +123,7 @@ input {
 /* 로그인 버튼란 */
 .login-btn {
   width: 100%;
-  font-size: var(--font-16);
+  font-size: var(--font-md);
   background-color: var(--main-color);
   border: 0;
   border-radius: 100px;
@@ -135,7 +137,7 @@ input {
   width: 100%;
   display: flex;
   justify-content: center;
-  font-size: var(--font-14);
+  font-size: var(--font-sm);
   margin-top: 0.8125rem;
 }
 .login-btn:hover {

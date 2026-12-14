@@ -1,9 +1,14 @@
+<script setup lang="ts">
+import AuthHeader from '../../components/AuthHeader.vue';
+
+</script>
+
 <script setup>
 
 </script>
 
 <template>
-    <h2>프로필 설정</h2>
+    <AuthHeader></AuthHeader>
 </template>
 <style scoped>
 

@@ -20,9 +20,9 @@ import ChattingView from "../views/main-view/ChattingView.vue";
 import MapView from "../views/main-view/MapView.vue";
 import MyPageView from "../views/main-view/MyPageView.vue";
 import ProfileSetting from "../views/login-views/ProfileSetting.vue";
+import PetRegister from "../views/login-views/PetRegister.vue";
 
 const routes = [
-
   // ---------------------------------------------------------
   // 최원희 코드
   // ---------------------------------------------------------
@@ -31,24 +31,26 @@ const routes = [
   // 로그인과 회원가입
   { path: "/login", name: "login", component: LoginView },
   { path: "/login/sign-up", name: "sign-up", component: SignUpView },
-  { path: "/login/sign-up/profile-setting", name: "profile-setting", component: ProfileSetting },
+  {
+    path: "/login/sign-up/profile-setting",
+    name: "profile-setting",
+    component: ProfileSetting,
+  },
+  {
+    path: "/login/sign-up/profile-setting/pet-register",
+    name: "pet-register",
+    component: PetRegister,
+  },
   // 채팅 페이지
   { path: "/chatting", name: "chatting", component: ChattingView },
   // 마이페이지
   { path: "/mypage", name: "mypage", component: MyPageView },
-  
+
   // ---------------------------------------------------------
   // 김혜진 코드
   // ---------------------------------------------------------
   { path: "/home", name: "home", component: HomeView },
   { path: "/map", name: "map", component: MapView },
-
-
-
-
-  
-
-  
 ];
 // 대응표 만들기
 

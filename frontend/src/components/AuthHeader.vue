@@ -1,5 +1,5 @@
 <script setup>
-defineProps({ title: String })
+defineProps({ title: String });
 </script>
 
 <template>
@@ -13,14 +13,16 @@ defineProps({ title: String })
 <style scoped>
 .setting-header {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;  /* 왼쪽 | 제목 | 오른쪽 */
+  grid-template-columns: 1fr auto 1fr; /* 왼쪽 | 제목 | 오른쪽 */
   align-items: end;
   height: 6rem;
   flex-shrink: 0;
 }
-.header-right { justify-self: end; }
-
-.header-left, .header-right {
-    color: var(--main-color);
+.header-right {
+  justify-self: end;
+}
+:slotted(a) {
+  color: var(--main-color);
+  text-decoration: none;
 }
 </style>
