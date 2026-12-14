@@ -644,7 +644,9 @@ PawMate는 반려견 산책이 필요한 **견주**와 산책을 대신해 주�
 }
 ```
 
-에러: 400 latitude, longitude 누락/범위 오류, 401
+`radius`는 1 ~ 20000(m). 가까운 순으로 최대 300개까지 줌. 모집 상태(`status`)와 상관없이 숨김·삭제되지 않은 글은 모두 나옴.
+
+에러: 400 latitude, longitude 누락/범위 오류, radius 범위 오류, 401
 
 ### GET /api/walks/{walkId} (산책 상태 조회)
 

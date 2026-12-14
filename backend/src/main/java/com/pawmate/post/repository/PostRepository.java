@@ -1,9 +1,11 @@
 package com.pawmate.post.repository;
 
+import com.pawmate.post.dto.PostMapPin;
 import com.pawmate.post.dto.PostSummaryResponse;
 import com.pawmate.post.entity.Post;
 import com.pawmate.post.entity.PostStatus;
 import com.pawmate.post.entity.PostType;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -40,6 +42,22 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                                    or p.activeRegion like concat('%', :region, '%'))""")
     Page<PostSummaryResponse> search(@Param("type") PostType type, @Param("status") PostStatus status,
                                      @Param("region") String region, Pageable pageable);
+
+    /**
+     * 지도 핀: 위도·경도 사각형 안의 글 (숨김·삭제 글 제외).
+     * 사각형으로 먼저 좁히면 idx_post_geo 인덱스를 쓸 수 있다. 정확한 반경(원) 거르기는 PostService가 한다.
+     */
+    @Query("""
+            select new com.pawmate.post.dto.PostMapPin(
+                p.id, p.postType, p.status, p.title, p.latitude, p.longitude, p.price)
+            from Post p
+            where p.visibility = com.pawmate.post.entity.PostVisibility.VISIBLE
+              and p.latitude between :minLat and :maxLat
+              and p.longitude between :minLng and :maxLng
+              and (:type is null or p.postType = :type)""")
+    List<PostMapPin> findPinsInBox(@Param("minLat") double minLat, @Param("maxLat") double maxLat,
+                                   @Param("minLng") double minLng, @Param("maxLng") double maxLng,
+                                   @Param("type") PostType type);
 
     /** 글 + 작성자 (반려견은 지연 로딩이라 여기서 읽지 않음 → 사진 데이터도 안 읽힘) */
     @Query("select p from Post p join fetch p.member where p.id = :postId")
