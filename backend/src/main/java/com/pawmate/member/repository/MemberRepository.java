@@ -27,4 +27,19 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
     /** 닉네임 중복 확인 */
     boolean existsByNickname(String nickname);
+
+    /** 나를 뺀 다른 회원이 이 닉네임을 쓰는지 (프로필 수정) */
+    boolean existsByNicknameAndIdNot(String nickname, Long id);
+
+    /** 나를 뺀 다른 회원이 이 이메일을 쓰는지 (계정 정보 수정) */
+    boolean existsByEmailAndIdNot(String email, Long id);
+
+    /** 탈퇴 가능 확인: 견주나 도우미로 참여한 진행 중인 산책(MATCHED, WALKING, WAITING_CONFIRM)이 있나 */
+    @Query("""
+            select count(w) > 0 from Walk w
+            where (w.reservation.owner.id = :memberId or w.reservation.helper.id = :memberId)
+              and w.walkStatus in (com.pawmate.walk.entity.WalkStatus.MATCHED,
+                                   com.pawmate.walk.entity.WalkStatus.WALKING,
+                                   com.pawmate.walk.entity.WalkStatus.WAITING_CONFIRM)""")
+    boolean hasActiveWalk(@Param("memberId") Long memberId);
 }

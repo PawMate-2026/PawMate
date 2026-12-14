@@ -63,4 +63,10 @@ public class DeviceToken {
     void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
+
+    /** 같은 FCM 토큰이 다시 등록되면 지금 로그인한 회원 것으로 옮긴다. (다른 계정으로 쓰던 기기) */
+    public void reassign(Member member, DevicePlatform platform) {
+        this.member = member;
+        this.platform = platform;
+    }
 }
