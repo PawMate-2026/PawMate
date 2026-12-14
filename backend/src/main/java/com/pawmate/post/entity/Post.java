@@ -131,6 +131,40 @@ public class Post {
         this.status = PostStatus.MATCHED;
     }
 
+    // ===== 아래는 게시글 기능(작성자)에서 쓰는 메서드 =====
+
+    /** 글 수정 (postType은 바꿀 수 없음). 견주글이면 pet, 도우미글이면 activeRegion을 쓴다. */
+    public void update(Pet pet, String title, String content, String address, double latitude, double longitude,
+                       LocalDateTime walkAt, LocalDateTime walkUntil, int durationMinutes, int price,
+                       String activeRegion) {
+        this.pet = pet;
+        this.title = title;
+        this.content = content;
+        this.address = address;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.walkAt = walkAt;
+        this.walkUntil = walkUntil;
+        this.durationMinutes = durationMinutes;
+        this.price = price;
+        this.activeRegion = activeRegion;
+    }
+
+    /** 작성자 삭제 (소프트 삭제) */
+    public void delete() {
+        this.visibility = PostVisibility.DELETED;
+    }
+
+    public boolean isDeleted() {
+        return visibility == PostVisibility.DELETED;
+    }
+
+    public boolean isHidden() {
+        return visibility == PostVisibility.HIDDEN;
+    }
+
+    // ===== 아래는 관리자 기능(신고 처리)에서 쓰는 메서드 =====
+
     /** 관리자가 글을 숨기거나(HIDDEN) 다시 보이게(VISIBLE) 한다. 삭제(DELETED) 여부 검사는 서비스에서 한다. */
     public void changeVisibility(PostVisibility visibility) {
         this.visibility = visibility;

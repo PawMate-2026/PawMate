@@ -116,4 +116,71 @@ public class Member {
         }
         this.balance -= amount;
     }
+
+    // ===== 아래는 회원 정보(마이페이지) 기능에서 쓰는 메서드 =====
+
+    public boolean isActive() {
+        return status == MemberStatus.ACTIVE;
+    }
+
+    /** 도우미 프로필 완료 여부: 자기소개와 활동지역이 비어 있지 않음 (API.md의 helperReady) */
+    public boolean isHelperReady() {
+        return introduction != null && !introduction.isBlank()
+                && activeRegion != null && !activeRegion.isBlank();
+    }
+
+    public void changeNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    public void changeIntroduction(String introduction) {
+        this.introduction = introduction;
+    }
+
+    public void changeActiveRegion(String activeRegion, Double latitude, Double longitude) {
+        this.activeRegion = activeRegion;
+        this.activeRegionLatitude = latitude;
+        this.activeRegionLongitude = longitude;
+    }
+
+    /** 활동지역 이름은 그대로 두고 좌표만 바꿈 */
+    public void changeActiveRegionCoordinates(Double latitude, Double longitude) {
+        this.activeRegionLatitude = latitude;
+        this.activeRegionLongitude = longitude;
+    }
+
+    public void changeChatNotification(boolean on) {
+        this.chatNotification = on;
+    }
+
+    public void changeWalkStatusNotification(boolean on) {
+        this.walkStatusNotification = on;
+    }
+
+    public void changeEmail(String email) {
+        this.email = email;
+    }
+
+    public void changePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    /**
+     * 탈퇴: 행은 남기고 개인정보만 비운다. (API.md 회원 탈퇴)
+     * 이메일·닉네임은 다른 사람이 다시 쓸 수 있게 회원번호가 들어간 값으로 바꾸고,
+     * 비밀번호는 어떤 입력과도 맞지 않는 값으로 바꾼다.
+     */
+    public void withdraw(String unusablePasswordHash) {
+        this.status = MemberStatus.WITHDRAWN;
+        this.withdrawnAt = LocalDateTime.now();
+        this.email = "withdrawn-" + id + "@deleted.pawmate";
+        this.nickname = "탈퇴한회원" + id;
+        this.passwordHash = unusablePasswordHash;
+        this.introduction = null;
+        this.activeRegion = null;
+        this.activeRegionLatitude = null;
+        this.activeRegionLongitude = null;
+        this.profileImage = null;
+        this.gender = null;
+    }
 }
