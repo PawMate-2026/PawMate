@@ -162,4 +162,11 @@ public class Post {
     public boolean isHidden() {
         return visibility == PostVisibility.HIDDEN;
     }
+
+    // ===== 아래는 관리자 기능(신고 처리)에서 쓰는 메서드 =====
+
+    /** 관리자가 글을 숨기거나(HIDDEN) 다시 보이게(VISIBLE) 한다. 삭제(DELETED) 여부 검사는 서비스에서 한다. */
+    public void changeVisibility(PostVisibility visibility) {
+        this.visibility = visibility;
+    }
 }
