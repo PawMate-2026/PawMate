@@ -17,12 +17,15 @@ public interface PostRepository extends JpaRepository<Post, Long> {
      * 글 목록 (홈 화면). 숨김·삭제 글은 빼고, 조건이 null이면 그 조건은 무시한다.
      * region은 주소나 도우미글 활동지역에 들어 있는 글자로 찾는다.
      * 정렬은 Pageable로 넘긴다. (최신순)
+     * 견주글의 반려견 요약도 같이 읽는다. (left join: 도우미글은 반려견이 없음. 사진 데이터는 안 읽음)
      */
     @Query(value = """
             select new com.pawmate.post.dto.PostSummaryResponse(
                 p.id, p.postType, p.status, p.title, p.address, p.walkAt, p.walkUntil,
-                p.durationMinutes, p.price, m.nickname, p.createdAt)
-            from Post p join p.member m
+                p.durationMinutes, p.price, m.nickname, p.createdAt,
+                pt.id, pt.name, pt.breed, pt.age,
+                case when pt.imageContentType is not null then true else false end)
+            from Post p join p.member m left join p.pet pt
             where p.visibility = com.pawmate.post.entity.PostVisibility.VISIBLE
               and (:type is null or p.postType = :type)
               and (:status is null or p.status = :status)
