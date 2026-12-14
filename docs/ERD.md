@@ -98,7 +98,7 @@ erDiagram
         DATETIME walk_at "산책 시작 가능 시각"
         DATETIME walk_until "산책 종료 희망 시각"
         INT duration_minutes "산책 소요 시간(분)"
-        INT price "제시"
+        INT price "예상 금액"
         VARCHAR(100) active_region "활동 지역"
         VARCHAR(20) status "모집 상태"
         VARCHAR(20) visibility "노출 상태"
@@ -221,7 +221,7 @@ erDiagram
 
 | 테이블 | 역할 | 알아둘 점 |
 | --- | --- | --- |
-| `post` | 견주 글 / 도우미 글 | `post_type`으로 구분. 산책 시간은 `walk_at`(시작 가능) ~ `walk_until`(종료 희망) 사이에 `duration_minutes`분. `price`는 처음 금액일 뿐 최종 금액은 `reservation.price`. `status`는 모집 상태(`OPEN`/`MATCHED`/`CLOSED`), `visibility`는 노출 상태(`VISIBLE`/`HIDDEN`/`DELETED`)로 서로 별개. 자기소개는 글이 아니라 `member.introduction` 사용 |
+| `post` | 견주 글 / 도우미 글 | `post_type`으로 구분. 산책 시간은 `walk_at`(시작 가능) ~ `walk_until`(종료 희망) 사이에 `duration_minutes`분. `price`는 서버가 계산한 예상 금액일 뿐 최종 금액은 `reservation.price`. `status`는 모집 상태(`OPEN`/`MATCHED`/`CLOSED`), `visibility`는 노출 상태(`VISIBLE`/`HIDDEN`/`DELETED`)로 서로 별개. 자기소개는 글이 아니라 `member.introduction` 사용 |
 | `chat_room` | 문의자별 1:1 채팅방 | 같은 글에 같은 두 사람의 방은 하나만. 글 작성자와 문의자 중 누가 견주인지 `owner_id`, `helper_id`로 기록 |
 | `chat_message` | 채팅 메시지 | WebSocket으로 보내면서 DB에도 저장. `is_read`로 읽음 표시 |
 | `reservation` | 확정된 약속 | 확정 순간의 시작·종료 시각(`walk_at`, `walk_end_at`)과 최종 금액(`price`)을 보존(글을 고쳐도 안 바뀜). 방당 1건(`room_id`), **글당 1건**(`post_id` UNIQUE)이라 같은 글의 이중 예약을 DB가 막음. 도우미·반려견별 시간 겹침 조회용 인덱스가 있음 |
