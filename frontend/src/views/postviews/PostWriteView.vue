@@ -1,13 +1,14 @@
 <script setup>
-import { ref, computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { ref } from "vue";
+import { useRouter } from "vue-router";
 import { createPost } from "../../api/post.js";
 
 // 글 타입 설정
-const type = ref("guardian");
+const type = ref("OWNER_POST");
 
 // 산책 날짜 설정 (오늘 날짜를 기본으로)
-const today = new Date().toISOString().slice(0, 10);  // "2026-12-07" 형태
+const d = new Date();
+const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const date = ref(today);
 
 // 산책 시간 설정
@@ -17,26 +18,47 @@ const anyTime = ref(false);
 
 // 산책 요청 내용
 const content = ref("");
+
+// 뒤로 가기
+const router = useRouter();
 </script>
 
 <template>
-  <div class="post-write">
+  <div class="globalWidth post-write">
     <header>
-      <button><a href="#"><</a></button>
+      <button type="button" aria-label="뒤로 가기" @click="router.back()">&lt;</button>
       <h2>글쓰기</h2>
       <button type="submit">등록</button>
     </header>
     <div class="post-type-toggle">
       <button type="button"
-        :class="{active: type === 'guardian'}"
-        @click = "type = 'guardian'"
+        :class="{active: type === 'OWNER_POST'}"
+        @click = "type = 'OWNER_POST'; clearError"
       >산책 맡기기</button>
       <button type="button"
-        :class="{active: type === 'helper'}"
-        @click = "type = 'helper'"
+        :class="{active: type === 'HELPER_POST'}"
+        @click = "type = 'HELPER_POST'; clearError"
       >산책 지원하기</button>
     </div>
-    <div class="write-form">
+    <div class="write-form" @input="clearError" @change="clearError">
+      <div class="form-field">
+        <label for="post-title">제목</label>
+        <input id="post-title" type="text" v-model="title" maxlength="100" class="text-input"
+        :placeholder="isOwnerPost ? '산책 도와주실 분 찾습니다' : '산책 도와드려요'">
+      </div>
+      <div class="form-field" v-if="isOwnerPost">
+        <label for="post-pet">반려견 선택</label>
+        <select id="post-pet" v-model="petId" class="text-input">
+          <option v-if="pets.length === 0" :value="null" disabled>등록된 반려견이 없어요</option>
+          <option v-for="pet in pets" :key="pet.petId" :value="pet.petId">
+            {{ pet.name }} ({{ pet.breed }} · {{ pet.weight }}kg)
+          </option>
+        </select>
+      </div>
+      <div class="form-field" v-else>
+        <label for="post-region"><h3>활동 지역</h3></label>
+        <input id="post-region" type="text" v-model="activeRegion" maxlength="100" class="text-input" placeholder="예) 수성구">
+      </div>
       <div class="form-field">
         <h3>산책 날짜</h3>
         <input type="date" v-model="date" class="date-input">
@@ -56,10 +78,10 @@ const content = ref("");
         </div>
       </div>
       <div class="form-field">
-        <h3 v-if="type === 'guardian'">산책 요청 내용</h3>
+        <h3 v-if="type === 'OWNER_POST'">산책 요청 내용</h3>
         <h3 v-else>산책 지원 내용</h3>
-        <!-- <h3>{{ type === 'guardian' ? '산책 요청 내용' : '산책 지원 내용' }}</h3> 삼항연산자를 쓰는 게 좋을지 고민해보자 --> 
-        <textarea v-model="content" maxlength="100" class="content-input" :placeholder="type === 'guardian'
+        <!-- <h3>{{ type === 'OWNER_POST' ? '산책 요청 내용' : '산책 지원 내용' }}</h3> 삼항연산자를 쓰는 게 좋을지 고민해보자 --> 
+        <textarea v-model="content" maxlength="100" class="content-input" :placeholder="type === 'OWNER_POST'
         ? '반려견의 성격이나 산책 시 주의사항을 간단히 적어주세요.'
         : '산책 경험이나 가능한 지역을 간단히 적어주세요.'"
         ></textarea>
@@ -71,8 +93,7 @@ const content = ref("");
 <style scoped>
 /* 전체 */
 .post-write {
-    min-height: 100vh;
-    background-color: #fff;
+  justify-content: flex-start; /* 벌리지 말고 위에서부터 쌓기 */
 }
 
 /* 헤더 */
@@ -82,7 +103,7 @@ header {
   align-items: center;
   height: 48px;
   margin-top: 48px;
-  padding: 0 20px;
+  padding: 0;
 }
 header button {
   border: none;
@@ -92,9 +113,7 @@ header button {
   color: var(--main-color);
   cursor: pointer;
 }
-header a {
-  color: inherit;
-  text-decoration: none;
+header button:first-child {
   font-size: 24px;
 }
 header h2 {
@@ -106,7 +125,7 @@ header h2 {
 .post-type-toggle {
   display: flex;
   width: fit-content;
-  margin: 12px auto;
+  margin: 8px auto;
   padding: 2px;
   border: 1px solid #f5f5f5;
   border-radius: 999px;
@@ -130,20 +149,20 @@ header h2 {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  padding: 32px 30px;
+  padding: 16px 0;
 }
 /* 폼 개별영역 */
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 .form-field h3 {
   font-size: var(--font-16);
   font-weight: 400;
   color: #202020;
 }
-.date-input, .time-input {
+.text-input, .date-input, .time-input {
   height: 40px;
   padding: 15px;
   border: 0.5px solid var(--sub-color);
@@ -220,7 +239,7 @@ header h2 {
 .content-input::placeholder {
   color: var(--sub-color);
 }
-.date-input:focus, .time-input:focus, .content-input:focus {
+.text-input:focus, .date-input:focus, .time-input:focus, .content-input:focus {
   border: 1.5px solid var(--main-color);
   outline: none;
 }
