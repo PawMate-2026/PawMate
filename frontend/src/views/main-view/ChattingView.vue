@@ -3,6 +3,8 @@
 </script>
 
 <template>
-    <h2>Chatting</h2>
+    <div class="global-width">
+        <main></main>
+    </div>
 </template>
 <style scoped></style>

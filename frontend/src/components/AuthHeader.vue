@@ -1,12 +1,30 @@
 <script setup>
-defineProps({ title: String });
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import { faChevronLeft } from '@fortawesome/free-solid-svg-icons';
+
+defineProps({
+  title: String,
+  backTo: String,
+  nextTo: String,
+  nextLabel: { type: String, default: "다음"},
+  });
 </script>
 
 <template>
   <header class="setting-header">
-    <div class="header-left"><slot name="left"></slot></div>
-    <p class="header-title">{{ title }}</p>
-    <div class="header-right"><slot name="right"></slot></div>
+    <div class="header-left">
+      <RouterLink v-if="backTo" :to="backTo" class="header-link">
+        <FontAwesomeIcon :icon="faChevronLeft"/>
+      </RouterLink>
+    </div>
+    <p class="header-title">
+      {{ title }}
+    </p>
+    <div class="header-right">
+      <RouterLink v-if="nextTo" :to="nextTo" class="header-link">
+        {{ nextLabel }}
+      </RouterLink>
+    </div>
   </header>
 </template>
 
@@ -21,7 +39,7 @@ defineProps({ title: String });
 .header-right {
   justify-self: end;
 }
-:slotted(a) {
+.header-link {
   color: var(--main-color);
   text-decoration: none;
 }
