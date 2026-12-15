@@ -4,6 +4,7 @@ import com.pawmate.common.exception.ApiException;
 import com.pawmate.common.security.AuthMember;
 import com.pawmate.post.dto.PostDetailResponse;
 import com.pawmate.post.dto.PostIdResponse;
+import com.pawmate.post.dto.PostMapResponse;
 import com.pawmate.post.dto.PostPageResponse;
 import com.pawmate.post.dto.PostRequest;
 import com.pawmate.post.entity.PostStatus;
@@ -41,6 +42,17 @@ public class PostController {
                                    @RequestParam(defaultValue = "10") int size) {
         requireLogin(me);
         return postService.search(type, status, region, page, size);
+    }
+
+    /** 지도용 글 위치 (중심 좌표 기준 반경 안). "/map"이 "/{postId}"보다 구체적이라 먼저 매칭된다. */
+    @GetMapping("/map")
+    public PostMapResponse getMapPins(@AuthenticationPrincipal AuthMember me,
+                                      @RequestParam(required = false) Double latitude,
+                                      @RequestParam(required = false) Double longitude,
+                                      @RequestParam(required = false) Integer radius,
+                                      @RequestParam(required = false) PostType type) {
+        requireLogin(me);
+        return postService.getMapPins(latitude, longitude, radius, type);
     }
 
     /** 글 상세 */

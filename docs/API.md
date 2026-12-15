@@ -357,7 +357,14 @@ PawMate는 반려견 산책이 필요한 **견주**와 산책을 대신해 주�
       "durationMinutes": 30,
       "price": 15000,
       "authorNickname": "산책왕",
-      "createdAt": "2026-11-08T16:00:00"
+      "createdAt": "2026-11-08T16:00:00",
+      "pet": {
+        "petId": 3,
+        "name": "콩이",
+        "breed": "말티즈",
+        "age": 3,
+        "imageUrl": "/api/pets/3/image"
+      }
     }
   ],
   "page": 0,
@@ -365,6 +372,8 @@ PawMate는 반려견 산책이 필요한 **견주**와 산책을 대신해 주�
   "totalElements": 1
 }
 ```
+
+`pet`은 견주 글(`OWNER_POST`)에만 있고 도우미 글에는 없음. 사진이 없으면 `imageUrl`은 `null`.
 
 에러: 400 type/status 값 오류, 401
 
@@ -665,7 +674,9 @@ PawMate는 반려견 산책이 필요한 **견주**와 산책을 대신해 주�
 }
 ```
 
-에러: 400 latitude, longitude 누락/범위 오류, 401
+`radius`는 1 ~ 20000(m). 가까운 순으로 최대 300개까지 줌. 모집 상태(`status`)와 상관없이 숨김·삭제되지 않은 글은 모두 나옴.
+
+에러: 400 latitude, longitude 누락/범위 오류, radius 범위 오류, 401
 
 ### GET /api/walks/{walkId} (산책 상태 조회)
 

@@ -10,6 +10,8 @@ import com.pawmate.pet.repository.PetRepository;
 import com.pawmate.pet.service.PetService;
 import com.pawmate.post.dto.PostDetailResponse;
 import com.pawmate.post.dto.PostIdResponse;
+import com.pawmate.post.dto.PostMapPin;
+import com.pawmate.post.dto.PostMapResponse;
 import com.pawmate.post.dto.PostPageResponse;
 import com.pawmate.post.dto.PostRequest;
 import com.pawmate.post.dto.PostSummaryResponse;
@@ -19,6 +21,7 @@ import com.pawmate.post.entity.PostType;
 import com.pawmate.post.repository.PostRepository;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -39,6 +42,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class PostService {
 
     private static final int MAX_PAGE_SIZE = 100;
+    private static final int DEFAULT_MAP_RADIUS_M = 3000;   // API.md 기본값
+    private static final int MAX_MAP_RADIUS_M = 20_000;     // 너무 넓게 찾지 않도록 20km까지
+    private static final int MAX_MAP_PINS = 300;            // 핀이 너무 많으면 지도가 느려져서 가까운 300개까지
+    private static final double EARTH_RADIUS_M = 6_371_000;
 
     private final PostRepository postRepository;
     private final PetRepository petRepository;
@@ -55,6 +62,48 @@ public class PostService {
         Page<PostSummaryResponse> result = postRepository.search(type, status, keyword,
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt", "id")));
         return new PostPageResponse(result.getContent(), page, size, result.getTotalElements());
+    }
+
+    /**
+     * 지도용 글 위치 (중심 좌표 기준 반경 안, 가까운 순, 최대 MAX_MAP_PINS개).
+     * 1) 반경을 감싸는 위도·경도 사각형으로 DB에서 좁히고 2) 실제 거리(하버사인 공식)로 원 밖을 뺀다.
+     */
+    @Transactional(readOnly = true)
+    public PostMapResponse getMapPins(Double latitude, Double longitude, Integer radius, PostType type) {
+        if (latitude == null || longitude == null) {
+            throw ApiException.badRequest("지도 중심 좌표(latitude, longitude)는 필수입니다.");
+        }
+        if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+            throw ApiException.badRequest("위도는 -90 ~ 90, 경도는 -180 ~ 180 사이여야 합니다.");
+        }
+        int r = (radius == null) ? DEFAULT_MAP_RADIUS_M : radius;
+        if (r < 1 || r > MAX_MAP_RADIUS_M) {
+            throw ApiException.badRequest("반경(radius)은 1 ~ " + MAX_MAP_RADIUS_M + "m 사이여야 합니다.");
+        }
+
+        // 위도 1도 ≈ 111km. 경도 1도는 위도가 높을수록 짧아진다(× cos 위도).
+        double latDelta = r / 111_320.0;
+        double lngDelta = r / (111_320.0 * Math.max(Math.cos(Math.toRadians(latitude)), 0.01));
+        List<PostMapPin> pins = postRepository.findPinsInBox(
+                latitude - latDelta, latitude + latDelta, longitude - lngDelta, longitude + lngDelta, type);
+
+        return new PostMapResponse(pins.stream()
+                .map(pin -> Map.entry(pin, distanceMeters(latitude, longitude, pin.latitude(), pin.longitude())))
+                .filter(e -> e.getValue() <= r)
+                .sorted(Map.Entry.comparingByValue())
+                .limit(MAX_MAP_PINS)
+                .map(Map.Entry::getKey)
+                .toList());
+    }
+
+    /** 두 좌표 사이 거리(m), 하버사인 공식 */
+    private static double distanceMeters(double lat1, double lng1, double lat2, double lng2) {
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLng = Math.toRadians(lng2 - lng1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(a));
     }
 
     /** 글 상세. 없거나 삭제·숨김된 글은 404 (관리자는 숨김 글 조회 가능) */
