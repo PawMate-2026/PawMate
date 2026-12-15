@@ -11,14 +11,18 @@
 - **채팅** : 게시글과 연결된 1:1 채팅 (WebSocket)
 - **지도** : 게시글 위치와 산책 진행 상태 표시
 - **마이페이지** : 프로필, 반려견 관리, 산책·거래내역, 설정
+- **결제** : 가상머니(모의결제). 확정할 때 견주 잔액에서 보관했다가, 산책이 끝나면 도우미에게 지급
+- **요금** : 서버가 소요 시간·반려견 체중·야간 여부로 자동 계산 ([요금 기준](docs/API.md#요금-기준))
 - **리뷰** : 산책 후 별점과 후기
+- **알림** : 앱 안 알림과 휴대폰 푸시(FCM)
+- **신고·관리자** : 게시글 신고, 관리자의 신고 처리와 게시글 숨김
 
 ## 기술 스택
 
 | 구분 | 사용 기술 |
 |---|---|
 | 디자인 | Figma |
-| 프론트엔드 | Vue |
+| 프론트엔드 | Vue 3, Vite, Vue Router, Axios |
 | 백엔드 | Java 21, Spring Boot 4.1.3, Spring Data JPA(Hibernate), Spring Security, WebSocket |
 | 빌드 도구 | Gradle 9.9.2 (프로젝트에 포함된 Gradle Wrapper 사용) |
 | 데이터베이스 | MySQL 8.4 (JPA로 연결, MyBatis 사용 안 함) |
@@ -28,10 +32,11 @@
 ```
 PawMate
 ├── backend/    Spring Boot 백엔드 (Gradle 프로젝트)
+├── frontend/   Vue 프론트엔드 (Vite 프로젝트)
 └── docs/       ERD, API 명세, DB 스키마(schema.sql)
 ```
 
-백엔드 패키지는 도메인별로 나눕니다. 루트 패키지는 `com.pawmate`이고, 그 아래에 `member`, `pet`, `post`, `chat`, `reservation`, `walk`, `wallet`, `location`, `review`, `notification`, `report` 패키지가 있습니다. 각 도메인 안에 `entity`, (앞으로) `repository`, `service`, `controller`, `dto`를 둡니다.
+백엔드 패키지는 도메인별로 나눕니다. 루트 패키지는 `com.pawmate`이고, 그 아래에 `member`, `pet`, `post`, `chat`, `reservation`, `walk`, `wallet`, `location`, `review`, `notification`, `report` 패키지가 있습니다. 각 도메인 안에 `entity`, `repository`, `service`, `controller`, `dto`를 둡니다.
 
 ## DB 접근 방식
 
@@ -52,7 +57,7 @@ PawMate
 ## 문서
 
 - [ERD 설계](docs/ERD.md)
-- [API 명세](docs/API.md)
+- [API 명세](docs/API.md) ([요금 기준](docs/API.md#요금-기준))
 - [DB 스키마 (schema.sql)](docs/schema.sql)
 
 ## 백엔드 실행 방법
@@ -118,7 +123,13 @@ spring:
   datasource:
     username: root
     password: "본인이_MySQL_설치할_때_정한_비밀번호"
+
+pawmate:
+  jwt:
+    secret: "32자_이상의_아무_문자열_예_pawmate-local-secret-key-1234567"
 ```
+
+- `jwt.secret`은 로그인 토큰을 만드는 비밀키입니다. 비워 두면 서버를 켤 때마다 임시 키가 만들어져서, **서버를 재시작하면 전에 받은 토큰이 모두 무효**가 됩니다. 각자 32자 이상으로 아무 값이나 넣으면 됩니다.
 
 - 비밀번호에 `#`, `:` 같은 특수문자가 있거나 숫자로만 되어 있으면 따옴표로 감쌉니다.
 - 이 파일은 `.gitignore`에 들어 있어서 커밋되지 않습니다. **비밀번호가 담긴 파일은 절대 커밋하지 않습니다.**
@@ -138,6 +149,22 @@ gradlew.bat bootRun
 콘솔에 `Started PawmateBackendApplication`이 나오면 성공입니다.
 `gradlew bootRun`은 서버가 켜져 있는 동안 `80% EXECUTING`에서 멈춘 것처럼 보이는데, 정상입니다. 끄려면 `Ctrl + C`를 누릅니다.
 
+### 로그인 없이 API 테스트하기 (개발 중)
+
+지금은 `application.yaml`의 `pawmate.security.permit-all`이 `true`(테스트 모드)라서, 토큰 없이도 모든 API를 부를 수 있습니다.
+Postman에서 아래 헤더를 넣으면 그 회원으로 로그인한 것처럼 동작합니다.
+
+| 헤더 | 값 | 뜻 |
+|---|---|---|
+| `X-Test-Member-Id` | `1` | 1번 회원으로 요청 |
+| `X-Test-Authority` | `ADMIN` | 관리자 권한으로 요청 (없으면 `USER`) |
+
+- 관리자 API는 DB에서도 그 회원의 `authority`가 `ADMIN`이어야 합니다. 관리자 계정은 가입 API로 만들 수 없어서, 가입한 뒤 DB에서 직접 바꿉니다.
+  ```sql
+  UPDATE member SET authority = 'ADMIN' WHERE email = 'admin@test.com';
+  ```
+- 프론트 로그인이 연결되면 `permit-all`을 `false`로 바꾸고, 그때부터는 `Authorization: Bearer {accessToken}`으로 테스트합니다. **배포할 때는 반드시 `false`**입니다.
+
 ### DB 스키마가 바뀌었을 때
 
 DB가 각자 컴퓨터에 따로 있기 때문에, `docs/schema.sql`이 수정되면 **모두 다시 적용**해야 합니다.
@@ -154,7 +181,8 @@ CREATE DATABASE pawmate DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 
 | 증상 | 원인과 해결 |
 |---|---|
-| 실행하면 로그인 화면이 뜨거나 401이 나옴 | Spring Security 기본 동작이라 오류가 아닙니다. 로그인 설정은 앞으로 추가됩니다. |
+| API를 부르면 401이 나옴 | 토큰이나 `X-Test-Member-Id` 헤더 없이 불렀습니다. 위의 [로그인 없이 API 테스트하기](#로그인-없이-api-테스트하기-개발-중)를 참고합니다. |
+| 서버를 재시작하면 전에 받은 토큰이 401 | `application-local.yaml`에 `pawmate.jwt.secret`이 없어서 임시 키를 쓰고 있습니다. 4번을 참고해 32자 이상으로 넣습니다. |
 | `Schema-validation: ...` 에러 | `schema.sql`을 `pawmate` DB에 적용하지 않았거나, 엔티티와 스키마가 다릅니다. 에러 메시지에 어느 테이블/컬럼인지 나옵니다. |
 | `Access denied for user` | `application-local.yaml`의 아이디/비밀번호를 확인합니다. |
 | `Unknown database 'pawmate'` | 3번의 DB 생성을 하지 않았습니다. |
@@ -166,13 +194,28 @@ CREATE DATABASE pawmate DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 | IntelliJ에서 클래스 아이콘, ▶ 버튼, Gradle 창이 안 보임 | 저장소 최상위(`PawMate`)가 아니라 `backend` 폴더를 프로젝트로 열어야 합니다. |
 | MySQL 설치 중 `Initializing database` 실패, 로그에 `?뚯쭊??bin.index not found` 같은 깨진 글자 | PC 이름이 한글이면 MySQL이 로그 파일 이름을 한글로 만들다 실패합니다. `C:\ProgramData\MySQL\MySQL Server 8.4\my.ini`의 `log-bin`, `log-error`, `general_log_file`, `slow_query_log_file` 값을 영문으로 바꾼 뒤 `Data` 폴더를 지우고 다시 초기화하거나, PC 이름을 영문으로 바꾸고 재부팅합니다. |
 
+## 프론트엔드 실행 방법
+
+1. [Node.js](https://nodejs.org) LTS 버전을 설치합니다. (`node -v`로 확인)
+2. `frontend` 폴더에서 라이브러리를 설치하고 개발 서버를 켭니다.
+   ```bash
+   cd frontend
+   npm install    # 처음 한 번, 또는 package.json이 바뀌었을 때
+   npm run dev
+   ```
+3. 터미널에 나오는 주소(기본 `http://localhost:5173`)를 브라우저로 엽니다.
+4. API를 부르는 화면은 **백엔드 서버(`localhost:8080`)를 먼저 켜 둬야** 동작합니다.
+
+- IntelliJ에서 백엔드를 열어 둔 채로, 프론트는 VS Code나 터미널에서 따로 실행하면 편합니다.
+- `node_modules` 폴더는 커밋하지 않습니다. (`.gitignore`에 들어 있습니다.)
+
 ## 브랜치 규칙
 
 | 브랜치 | 용도 |
 |---|---|
 | `main` | 배포용. 팀장이 관리합니다. |
 | `develop` | 개발 통합 브랜치. 여기에서 각자 브랜치를 만듭니다. |
-| `feature/이름` | 개인 작업 브랜치 (예: `feature/shinyoo`) |
+| `feature/이름` | 개인 작업 브랜치 (예: `feature/sojin`) |
 
 작업 순서
 
@@ -188,8 +231,8 @@ CREATE DATABASE pawmate DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 
 | 이름 | 역할 |
 |---|---|
-| 권소진 | 팀장 - ERD |
-| 김혜진 | Figma 디자인 |
-| 최원희 | Vue |
-| 서윤진 | ERD |
-| 김신유 | ERD, API명세서 |
+| 권소진 | 팀장, 백엔드(채팅, 신고·관리자, 알림), 프론트(지도·실시간 GPS 화면) |
+| 김혜진 | Figma 디자인, 프론트(게시글·산책·결제 화면) |
+| 최원희 | 프론트(회원, 마이페이지, 채팅 화면) |
+| 서윤진 | 백엔드(회원·인증, 반려견, 게시글) |
+| 김신유 | 백엔드(예약·산책, 가상머니, 요금 계산, 위치, 리뷰), API 명세 |
