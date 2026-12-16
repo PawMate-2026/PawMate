@@ -1,26 +1,53 @@
 <script setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { ref, computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { createPost } from "../../api/post.js";
 
+const route = useRoute();
+const router = useRouter();
+
+// 날짜, 시간
+function pad(n) {
+  return String(n).padStart(2, "0");
+}
+function toDateString(d) {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+// 제목
+const title = ref("");
+
 // 글 타입 설정
-const type = ref("OWNER_POST");
+const type = ref(route.query.type === "helper" ? "HELPER_POST" : "OWNER_POST");
+const isOwnerPost = computed(() => type.value === "OWNER_POST");
+
+// 반려견 목록
+const pets = ref([]);
+const petId = ref(null);
+
+// 활동 지역
+const activeRegion = ref("");
 
 // 산책 날짜 설정 (오늘 날짜를 기본으로)
-const d = new Date();
-const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = toDateString(new Date());
 const date = ref(today);
 
 // 산책 시간 설정
 const startTime = ref("09:00");
 const endTime = ref("11:00");
-const anyTime = ref(false);
+const anyTime = ref(false); 
+  // 시간 무관
+  const ANY_TIME_START = "09:00";
+  const ANY_TIME_END = "21:00";
 
 // 산책 요청 내용
 const content = ref("");
 
-// 뒤로 가기
-const router = useRouter();
+// 에러 문구
+const errorMessage = ref("");
+function clearError() {
+  errorMessage.value = "";
+}
 </script>
 
 <template>
@@ -33,11 +60,11 @@ const router = useRouter();
     <div class="post-type-toggle">
       <button type="button"
         :class="{active: type === 'OWNER_POST'}"
-        @click = "type = 'OWNER_POST'; clearError"
+        @click = "type = 'OWNER_POST'; clearError()"
       >산책 맡기기</button>
       <button type="button"
         :class="{active: type === 'HELPER_POST'}"
-        @click = "type = 'HELPER_POST'; clearError"
+        @click = "type = 'HELPER_POST'; clearError()"
       >산책 지원하기</button>
     </div>
     <div class="write-form" @input="clearError" @change="clearError">
@@ -164,7 +191,7 @@ header h2 {
 }
 .text-input, .date-input, .time-input {
   height: 40px;
-  padding: 15px;
+  padding: 0 15px;
   border: 0.5px solid var(--sub-color);
   border-radius: 999px;
   font-size: var(--font-14);
