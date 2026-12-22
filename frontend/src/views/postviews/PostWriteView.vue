@@ -1,53 +1,64 @@
 <script setup>
-import { ref, computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { ref, computed, watch } from "vue";
+import { useRouter } from "vue-router";
 import { createPost } from "../../api/post.js";
 
-const route = useRoute();
+// 뒤로 가기
 const router = useRouter();
 
-// 날짜, 시간
-function pad(n) {
-  return String(n).padStart(2, "0");
-}
-function toDateString(d) {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
+// 날짜 설정
+const now = new Date();
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-// 제목
-const title = ref("");
+const form = ref({
+  type: "OWNER_POST",
+  title: "",
+  petId: null,
+  activeRegion: "",
+  date: today,
+  startTime: "09:00",
+  endTime: "11:00",
+  anyTime: false,
+  duration: 60,
+  content: "",
+});
 
-// 글 타입 설정
-const type = ref(route.query.type === "helper" ? "HELPER_POST" : "OWNER_POST");
-const isOwnerPost = computed(() => type.value === "OWNER_POST");
+// 글 타입
+const isOwnerPost = computed(() => form.value.type === "OWNER_POST");
 
 // 반려견 목록
 const pets = ref([]);
-const petId = ref(null);
-
-// 활동 지역
-const activeRegion = ref("");
-
-// 산책 날짜 설정 (오늘 날짜를 기본으로)
-const today = toDateString(new Date());
-const date = ref(today);
-
-// 산책 시간 설정
-const startTime = ref("09:00");
-const endTime = ref("11:00");
-const anyTime = ref(false); 
-  // 시간 무관
-  const ANY_TIME_START = "09:00";
-  const ANY_TIME_END = "21:00";
-
-// 산책 요청 내용
-const content = ref("");
 
 // 에러 문구
 const errorMessage = ref("");
 function clearError() {
   errorMessage.value = "";
 }
+
+const TITLE_MAX = 100;
+const titleError = ref("");
+
+watch(
+  () => form.value.title,
+  (title) => {
+    if (title.length > TITLE_MAX) {
+      form.value.title = title.slice(0, TITLE_MAX);
+      titleError.value = `제목은 ${TITLE_MAX}자까지 쓸 수 있어요.`;
+    } else if (title.length < TITLE_MAX) {
+      titleError.value = "";
+    }
+  }
+);
+
+const isPetOpen = ref(false);
+const selectedPet = computed(() => pets.value.find((pet) => pet.petId === form.value.petId));
+const petLabel = (pet) => `${pet.name} (${pet.breed} · ${pet.weight}kg)`; // ← 추가
+function selectPet(pet) {
+  form.value.petId = pet.petId;
+  isPetOpen.value = false;
+}
+
+const CONTENT_MAX = 300;
 </script>
 
 <template>
@@ -59,59 +70,76 @@ function clearError() {
     </header>
     <div class="post-type-toggle">
       <button type="button"
-        :class="{active: type === 'OWNER_POST'}"
-        @click = "type = 'OWNER_POST'; clearError()"
+        :class="{active: form.type === 'OWNER_POST'}"
+        @click = "form.type = 'OWNER_POST'; clearError()"
       >산책 맡기기</button>
       <button type="button"
-        :class="{active: type === 'HELPER_POST'}"
-        @click = "type = 'HELPER_POST'; clearError()"
+        :class="{active: form.type === 'HELPER_POST'}"
+        @click = "form.type = 'HELPER_POST'; clearError()"
       >산책 지원하기</button>
     </div>
     <div class="write-form" @input="clearError" @change="clearError">
       <div class="form-field">
-        <label for="post-title">제목</label>
-        <input id="post-title" type="text" v-model="title" maxlength="100" class="text-input"
-        :placeholder="isOwnerPost ? '산책 도와주실 분 찾습니다' : '산책 도와드려요'">
+        <label for="post-title"><h3>제목</h3></label>
+        <input id="post-title" type="text" v-model="form.title" class="text-input"
+          :class="{ 'input-error': titleError }"
+          :placeholder="isOwnerPost ? '산책 도와주실 분 찾습니다' : '산책 도와드려요'">
+        <p v-if="titleError" class="field-error" role="alert">{{ titleError }}</p>
       </div>
       <div class="form-field" v-if="isOwnerPost">
-        <label for="post-pet">반려견 선택</label>
-        <select id="post-pet" v-model="petId" class="text-input">
-          <option v-if="pets.length === 0" :value="null" disabled>등록된 반려견이 없어요</option>
-          <option v-for="pet in pets" :key="pet.petId" :value="pet.petId">
-            {{ pet.name }} ({{ pet.breed }} · {{ pet.weight }}kg)
-          </option>
-        </select>
+        <h3>반려견 선택</h3>
+        <div class="pet-select">
+          <button type="button" class="text-input pet-trigger" :disabled="!pets.length"
+            :aria-expanded="isPetOpen" @click="isPetOpen = !isPetOpen">
+            <span :class="{ placeholder: !selectedPet }">
+              {{ selectedPet ? petLabel(selectedPet) : pets.length ? '반려견을 선택해주세요' : '등록된 반려견이 없어요' }}
+            </span>
+            <span class="pet-arrow" :class="{ open: isPetOpen }">▾</span>
+          </button>
+
+          <div v-if="isPetOpen" class="pet-backdrop" @click="isPetOpen = false"></div>
+
+          <ul v-if="isPetOpen" class="pet-list" role="listbox">
+            <li v-for="pet in pets" :key="pet.petId" role="option" tabindex="0"
+              :class="{ selected: pet.petId === form.petId }"
+              @click="selectPet(pet)" @keydown.enter="selectPet(pet)">
+              {{ petLabel(pet) }}
+            </li>
+          </ul>
+        </div>
       </div>
       <div class="form-field" v-else>
         <label for="post-region"><h3>활동 지역</h3></label>
-        <input id="post-region" type="text" v-model="activeRegion" maxlength="100" class="text-input" placeholder="예) 수성구">
+        <input id="post-region" type="text" v-model="form.activeRegion" maxlength="100" class="text-input" placeholder="예) 수성구">
       </div>
       <div class="form-field">
         <h3>산책 날짜</h3>
-        <input type="date" v-model="date" class="date-input">
+        <input type="date" v-model="form.date" class="date-input">
       </div>
       <div class="form-field">
         <div class="time-top">
           <h3>산책 시간</h3>
           <label class="anytime">
-            <input type="checkbox" v-model="anyTime">
+            <input type="checkbox" v-model="form.anyTime">
             <p>산책 시간 무관</p>
           </label>
         </div>
         <div class="time-bottom">
-          <input type="time" v-model="startTime" class="time-input" :disabled="anyTime">
+          <input type="time" v-model="form.startTime" class="time-input" :disabled="form.anyTime">
           <span>~</span>
-          <input type="time" v-model="endTime" class="time-input" :disabled="anyTime">
+          <input type="time" v-model="form.endTime" class="time-input" :disabled="form.anyTime">
         </div>
+        <p v-if="form.anyTime" class="field-hint">산책 시간 무관을 선택하면 09:00 ~ 21:00으로 등록돼요.</p>
       </div>
       <div class="form-field">
-        <h3 v-if="type === 'OWNER_POST'">산책 요청 내용</h3>
-        <h3 v-else>산책 지원 내용</h3>
-        <!-- <h3>{{ type === 'OWNER_POST' ? '산책 요청 내용' : '산책 지원 내용' }}</h3> 삼항연산자를 쓰는 게 좋을지 고민해보자 --> 
-        <textarea v-model="content" maxlength="100" class="content-input" :placeholder="type === 'OWNER_POST'
-        ? '반려견의 성격이나 산책 시 주의사항을 간단히 적어주세요.'
-        : '산책 경험이나 가능한 지역을 간단히 적어주세요.'"
-        ></textarea>
+        <h3>{{ isOwnerPost ? '산책 요청 내용' : '산책 지원 내용' }}</h3>
+        <textarea v-model="form.content" :maxlength="CONTENT_MAX" class="content-input"
+          :placeholder="isOwnerPost
+            ? '반려견의 성격이나 산책 시 주의사항을 간단히 적어주세요.'
+            : '산책 경험이나 가능한 지역을 간단히 적어주세요.'"></textarea>
+        <p class="char-count" :class="{ full: form.content.length >= CONTENT_MAX }">
+          {{ form.content.length }}/{{ CONTENT_MAX }}
+        </p>
       </div>
     </div>
   </div>
@@ -175,8 +203,8 @@ header h2 {
 .write-form {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding: 16px 0;
+  gap: 16px;
+  padding: 8px 0;
 }
 /* 폼 개별영역 */
 .form-field {
@@ -188,6 +216,72 @@ header h2 {
   font-size: var(--font-16);
   font-weight: 400;
   color: #202020;
+}
+.field-error {
+  font-size: var(--font-12);
+  color: red;
+}
+.text-input.input-error {
+  border: 1px solid red;
+}
+.pet-select {
+  position: relative;
+}
+.pet-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.pet-trigger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.pet-trigger .placeholder {
+  color: var(--sub-color);
+}
+.pet-arrow {
+  transition: transform 0.2s;
+}
+.pet-arrow.open {
+  transform: rotate(180deg);
+}
+.pet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+}
+.pet-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background-color: #fff;
+  border: 0.5px solid var(--sub-color);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  max-height: 200px;
+  overflow-y: auto;
+}
+.pet-list li {
+  padding: 10px 15px;
+  font-size: var(--font-14);
+  color: #666666;
+  cursor: pointer;
+}
+.pet-list li:hover,
+.pet-list li:focus,
+.pet-list li.selected {
+  background-color: #f5fae0;
+  color: #202020;
+  outline: none;
 }
 .text-input, .date-input, .time-input {
   height: 40px;
@@ -251,14 +345,18 @@ header h2 {
 .time-input:disabled {
   opacity: 0.4;
 }
+.field-hint {
+  font-size: var(--font-14);
+  color: #666666;
+}
 /* 폼 - 요청 내용 */
 .content-input {
   width: 100%;
-  height: 250px;
+  height: 150px;
   padding: 20px;
   border: 0.5px solid var(--sub-color);
   border-radius: 8px;
-  font-size: var(--font-12);
+  font-size: var(--font-14);
   font-family: inherit;
   resize: none;
   box-sizing: border-box;
@@ -269,5 +367,13 @@ header h2 {
 .text-input:focus, .date-input:focus, .time-input:focus, .content-input:focus {
   border: 1.5px solid var(--main-color);
   outline: none;
+}
+.char-count {
+  align-self: flex-end;    
+  font-size: var(--font-12);
+  color: #999999;
+}
+.char-count.full {
+  color: red;          
 }
 </style>
