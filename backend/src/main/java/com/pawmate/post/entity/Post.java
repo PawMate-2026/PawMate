@@ -131,6 +131,11 @@ public class Post {
         this.status = PostStatus.MATCHED;
     }
 
+    /** 산책 취소 시 모집 상태를 CLOSED 로 바꾼다. */
+    public void markClosed() {
+        this.status = PostStatus.CLOSED;
+    }
+
     // ===== 아래는 게시글 기능(작성자)에서 쓰는 메서드 =====
 
     /** 글 수정 (postType은 바꿀 수 없음). 견주글이면 pet, 도우미글이면 activeRegion을 쓴다. */
