@@ -74,4 +74,34 @@ public class Walk {
     private Walk(Reservation reservation) {
         this.reservation = reservation;
     }
+
+    // ===== 상태 전환 (순서·권한 검사는 WalkService에서 하고, 여기서는 값만 바꾼다) =====
+
+    /** 산책 시작 (MATCHED → WALKING) */
+    public void start(LocalDateTime now) {
+        this.walkStatus = WalkStatus.WALKING;
+        this.startedAt = now;
+    }
+
+    /** 도우미가 완료를 요청 (WALKING → WAITING_CONFIRM). 이 시각부터 24시간 뒤 자동 확정된다. */
+    public void requestComplete(LocalDateTime now) {
+        this.walkStatus = WalkStatus.WAITING_CONFIRM;
+        this.completeRequestedAt = now;
+    }
+
+    /** 견주 확인(또는 자동 확정) 완료 (WAITING_CONFIRM → DONE, 도우미에게 지급됨) */
+    public void complete(LocalDateTime now) {
+        this.walkStatus = WalkStatus.DONE;
+        this.paymentStatus = PaymentStatus.PAID;
+        this.completedAt = now;
+    }
+
+    /** 산책 시작 전 취소 (MATCHED → CANCELED, 견주에게 환불됨) */
+    public void cancel(Member by, String reason, LocalDateTime now) {
+        this.walkStatus = WalkStatus.CANCELED;
+        this.paymentStatus = PaymentStatus.REFUNDED;
+        this.canceledAt = now;
+        this.canceledBy = by;
+        this.cancelReason = reason;
+    }
 }
